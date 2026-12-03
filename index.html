@@ -2003,7 +2003,6 @@
                 });
             }
 
-            // Urutkan catatan haid dari tanggal terbaru ke terlama
             appData.haidRecords.sort((a, b) => new Date(b.start) - new Date(a.start));
 
             const updatedCalc = computeCalculatedCycleAverage();
@@ -2115,7 +2114,6 @@
                 const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
                 const hijriDay = getHijriDayOnly(dateObj);
 
-                // Default: jika sudah ada input haid pengguna, hari di luar masa haid/nifas/ovulasi/perkiraan haid ditandai sebagai Siklus Suci
                 let bgClass = hasAnyHaidInput
                     ? 'bg-emerald-50/90 text-emerald-950 border border-emerald-200/80'
                     : 'bg-slate-50 text-slate-700';

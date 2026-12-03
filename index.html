@@ -1,0 +1,1729 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#e11d48">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Sakinah Siklus">
+    <meta name="description" content="Sakinah Siklus: Aplikasi pencatatan haid, ovulasi, nifas, qadha shalat & shaum Ramadhan, HPHT kehamilan, kalender Masehi-Hijriah, dan panduan fikih wanita.">
+    <meta property="og:title" content="Sakinah Siklus - Pencatatan Haid & Fikih Wanita">
+    <meta property="og:description" content="Catatan siklus haid, nifas, perkiraan ovulasi, qadha ibadah, HPHT, kalender Masehi-Hijriah, serta tinjauan dalil syariah dan penjelasan ulama.">
+    <meta property="og:image" content="logo-sakinah-siklus.jpg">
+    <title>Sakinah Siklus - Pencatatan Haid & Fikih Wanita</title>
+
+    <!-- Ikon & Apple Touch Icon mengutamakan file lokal icon-sakinah-siklus.jpg dengan fallback otomatis ke SVG motif kalender, bulan sabit coral & ranting daun -->
+    <link id="pwa-manifest" rel="manifest" href="">
+    <link id="pwa-icon" rel="icon" href="icon-sakinah-siklus.jpg">
+    <link id="apple-touch-icon" rel="apple-touch-icon" href="icon-sakinah-siklus.jpg">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Plus Jakarta Sans & Amiri (untuk teks Arab dalil) -->
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                        arabic: ['Amiri', 'serif'],
+                    },
+                    colors: {
+                        rose: {
+                            50: '#fff1f2',
+                            100: '#ffe4e6',
+                            200: '#fecdd3',
+                            300: '#fda4af',
+                            400: '#fb7185',
+                            500: '#f43f5e',
+                            600: '#e11d48',
+                            700: '#be123c',
+                            800: '#9f1239',
+                            900: '#881337',
+                        },
+                        plum: {
+                            50: '#fdf4ff',
+                            100: '#fae8ff',
+                            700: '#701a75',
+                            800: '#581c87',
+                            900: '#3b0764',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Menyembunyikan scrollbar tapi tetap bisa di-scroll */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        body {
+            background-color: #fff1f2;
+            -webkit-tap-highlight-color: transparent;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased selection:bg-rose-200 selection:text-rose-900">
+
+    <!-- Container Utama Mobile-First -->
+    <div class="max-w-md mx-auto min-h-screen bg-gradient-to-b from-rose-50 via-white to-rose-50/50 shadow-2xl relative pb-24 overflow-x-hidden">
+
+        <!-- Header & Kalender Masehi + Hijriah -->
+        <header class="bg-gradient-to-br from-rose-600 via-rose-500 to-plum-800 text-white rounded-b-3xl p-5 shadow-lg relative overflow-hidden">
+            <!-- Ornamen lembut latar belakang -->
+            <div class="absolute -right-8 -top-8 w-36 h-36 bg-white/10 rounded-full blur-xl pointer-events-none"></div>
+            <div class="absolute -left-10 -bottom-10 w-32 h-32 bg-amber-200/10 rounded-full blur-xl pointer-events-none"></div>
+
+            <div class="flex justify-between items-start gap-2 relative z-10">
+                <div class="flex items-start gap-3 min-w-0">
+                    <!-- Ikon Aplikasi Sakinah Siklus: mengutamakan icon-sakinah-siklus.jpg dengan fallback otomatis ke SVG motif persis sama -->
+                    <div class="w-12 h-12 rounded-2xl bg-[#fdf6f0] border border-white/40 flex items-center justify-center shadow-md shrink-0 mt-0.5 overflow-hidden p-0.5">
+                        <img id="header-app-icon" src="icon-sakinah-siklus.jpg" alt="Ikon Sakinah Siklus" class="w-full h-full object-cover rounded-[14px]" onerror="this.style.display='none'; document.getElementById('header-fallback-svg').classList.remove('hidden');">
+                        <svg id="header-fallback-svg" class="hidden w-full h-full" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Logo Sakinah Siklus">
+                            <defs>
+                                <linearGradient id="hdrSoftBg" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#f7b7b2"/>
+                                    <stop offset="55%" stop-color="#fbe4dc"/>
+                                    <stop offset="100%" stop-color="#fdf8f3"/>
+                                </linearGradient>
+                            </defs>
+                            <rect width="512" height="512" rx="112" fill="url(#hdrSoftBg)"/>
+                            <!-- Bingkai Lingkaran Siklus (Hijau Tua & Sage) -->
+                            <path d="M294 84C192 64 96 132 78 234C62 324 114 410 198 438" stroke="#0d4a46" stroke-width="24" stroke-linecap="round"/>
+                            <path d="M198 438C284 466 378 426 418 344C440 298 442 246 424 198" stroke="#85a67e" stroke-width="22" stroke-linecap="round"/>
+                            <!-- Bulan Sabit Coral di Kanan Atas -->
+                            <path d="M364 64C334 72 318 104 328 134C338 164 370 180 400 170C408 167 415 162 421 156C396 160 372 144 364 118C357 96 365 73 382 60C376 61 370 62 364 64Z" fill="#ef6f5b"/>
+                            <!-- Badan Kalender -->
+                            <rect x="148" y="156" width="212" height="202" rx="34" fill="#fdfaf6" stroke="#0d4a46" stroke-width="18"/>
+                            <path d="M148 190C148 171 163 156 182 156H326C345 156 360 171 360 190V216H148V190Z" fill="#0d4a46"/>
+                            <!-- Pengait Kalender -->
+                            <rect x="196" y="132" width="22" height="44" rx="11" fill="#0d4a46"/>
+                            <rect x="290" y="132" width="22" height="44" rx="11" fill="#0d4a46"/>
+                            <!-- Grid Tanggal Kalender -->
+                            <rect x="184" y="242" width="32" height="26" rx="7" fill="#aec4a8"/>
+                            <rect x="238" y="242" width="32" height="26" rx="7" fill="#aec4a8"/>
+                            <rect x="292" y="242" width="32" height="26" rx="7" fill="#aec4a8"/>
+                            <rect x="184" y="280" width="32" height="26" rx="7" fill="#aec4a8"/>
+                            <rect x="238" y="280" width="32" height="26" rx="7" fill="#aec4a8"/>
+                            <!-- Penanda Hari Haid Coral -->
+                            <rect x="292" y="280" width="32" height="26" rx="7" fill="#ef6f5b"/>
+                            <rect x="184" y="318" width="32" height="26" rx="7" fill="#aec4a8"/>
+                            <rect x="238" y="318" width="32" height="26" rx="7" fill="#aec4a8"/>
+                            <!-- Ranting Daun & Kuncup Coral di Kanan Bawah -->
+                            <path d="M332 434C368 408 398 374 418 334" stroke="#7c9e75" stroke-width="11" stroke-linecap="round"/>
+                            <path d="M366 406C396 394 424 402 434 424C406 436 378 428 366 406Z" fill="#84a57d"/>
+                            <path d="M388 378C366 356 368 326 386 308C406 328 406 358 388 378Z" fill="#84a57d"/>
+                            <path d="M402 362C426 344 452 346 464 364C444 382 418 380 402 362Z" fill="#84a57d"/>
+                            <path d="M416 336C412 310 426 286 446 276C456 298 444 324 416 336Z" fill="#ef6f5b"/>
+                        </svg>
+                    </div>
+                    <div class="min-w-0">
+                        <div class="inline-flex flex-col max-w-full text-left bg-white/15 px-3 py-1.5 rounded-2xl border border-white/15">
+                            <span id="header-greeting-line1" class="text-[11px] font-bold tracking-wide text-white leading-tight truncate">Assalamu'alaikum</span>
+                            <span id="header-greeting-line2" class="text-[11px] font-medium text-rose-100 leading-tight mt-0.5 truncate">Ukhti</span>
+                        </div>
+                        <div class="flex items-center gap-2 mt-1.5">
+                            <h1 class="text-xl font-extrabold tracking-tight truncate">Sakinah Siklus</h1>
+                        </div>
+                        <p id="header-profile-meta" class="text-[11px] text-rose-100/90 mt-0.5 truncate">Siklus Tenang & Panduan Fikih</p>
+                    </div>
+                </div>
+
+                <!-- Tombol Akses Cepat Profil & Kalender -->
+                <div class="flex gap-1.5 shrink-0">
+                    <button onclick="openProfileModal()" class="bg-white/20 hover:bg-white/30 active:scale-95 transition p-2.5 rounded-2xl backdrop-blur-sm flex flex-col items-center min-w-[54px]">
+                        <i data-lucide="user-round" class="w-4 h-4 text-white"></i>
+                        <span class="text-[10px] mt-1 font-semibold">Profil</span>
+                    </button>
+                    <button onclick="openCalendarModal()" class="bg-white/20 hover:bg-white/30 active:scale-95 transition p-2.5 rounded-2xl backdrop-blur-sm flex flex-col items-center min-w-[54px]">
+                        <i data-lucide="calendar" class="w-4 h-4 text-white"></i>
+                        <span class="text-[10px] mt-1 font-semibold">Kalender</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Kartu Tanggal Masehi & Hijriah -->
+            <div class="mt-4 bg-white/15 backdrop-blur-md border border-white/20 rounded-2xl p-3.5 flex items-center justify-between gap-2 relative z-10">
+                <div class="min-w-0">
+                    <p class="text-[10px] text-rose-100 uppercase tracking-wider font-semibold">Kalender Masehi</p>
+                    <p id="masehi-date" class="text-xs sm:text-sm font-bold mt-0.5 truncate">Memuat tanggal...</p>
+                </div>
+                <div class="h-8 w-[1px] bg-white/25 shrink-0"></div>
+                <div class="text-right min-w-0">
+                    <p class="text-[10px] text-amber-100 uppercase tracking-wider font-semibold">Kalender Hijriah</p>
+                    <p id="hijri-date" class="text-xs sm:text-sm font-bold text-amber-200 mt-0.5 truncate">Memuat hijriah...</p>
+                </div>
+            </div>
+        </header>
+
+        <!-- Konten Utama Dinamis -->
+        <main id="app-content" class="p-4 space-y-4">
+
+            <!-- TAB 1: BERANDA & RINGKASAN SIKLUS -->
+            <section id="tab-home" class="space-y-4">
+
+                <!-- Kartu Ringkasan Profil & Kesehatan -->
+                <div onclick="openProfileModal()" class="bg-white rounded-3xl p-4 shadow-sm border border-rose-100 flex items-center justify-between gap-3 cursor-pointer hover:border-rose-300 active:scale-[0.99] transition">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-rose-500 to-pink-500 text-white flex items-center justify-center font-bold shadow-sm shrink-0">
+                            <i data-lucide="user-check" class="w-5 h-5"></i>
+                        </div>
+                        <div class="min-w-0">
+                            <h2 id="dash-profile-name" class="text-sm font-bold text-slate-800 truncate">Lengkapi Data Diri</h2>
+                            <p id="dash-profile-summary" class="text-[11px] text-slate-500 mt-0.5 truncate">Ketuk untuk mengisi usia, TB/BB & data penunjang</p>
+                        </div>
+                    </div>
+                    <span class="text-xs font-semibold text-rose-600 bg-rose-50 px-3 py-1.5 rounded-xl shrink-0">Ubah</span>
+                </div>
+
+                <!-- Kartu Status Siklus Saat Ini -->
+                <div class="bg-white rounded-3xl p-5 shadow-sm border border-rose-100 relative overflow-hidden">
+                    <div class="flex justify-between items-center mb-3 gap-2">
+                        <span class="text-xs font-bold uppercase tracking-wider text-rose-500 flex items-center gap-1.5">
+                            <span class="w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span> Status Siklus
+                        </span>
+                        <span id="cycle-badge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-600 border border-emerald-200">Masa Suci</span>
+                    </div>
+
+                    <div class="flex items-center gap-4">
+                        <div class="w-16 h-16 rounded-2xl bg-gradient-to-tr from-rose-100 to-pink-50 flex flex-col items-center justify-center border border-rose-200 shrink-0">
+                            <span id="status-day-count" class="text-xl font-extrabold text-rose-600">-</span>
+                            <span class="text-[10px] font-medium text-rose-500">Hari</span>
+                        </div>
+                        <div class="min-w-0">
+                            <h2 id="status-title" class="text-base font-bold text-slate-800">Belum Ada Data Aktif</h2>
+                            <p id="status-desc" class="text-xs text-slate-500 mt-1 leading-relaxed">Silakan catat awal haid atau nifas Anda pada menu Catat untuk memantau siklus & hukum ibadah.</p>
+                        </div>
+                    </div>
+
+                    <!-- Estimasi Ovulasi & Haid Berikutnya -->
+                    <div class="grid grid-cols-2 gap-2.5 mt-4 pt-4 border-t border-slate-100">
+                        <div class="bg-purple-50/70 p-3 rounded-2xl border border-purple-100">
+                            <div class="flex items-center gap-1.5 text-purple-700 mb-1">
+                                <i data-lucide="sparkles" class="w-3.5 h-3.5 shrink-0"></i>
+                                <span class="text-[11px] font-semibold truncate">Perkiraan Ovulasi</span>
+                            </div>
+                            <p id="est-ovulation" class="text-xs font-bold text-slate-800">-</p>
+                        </div>
+                        <div class="bg-rose-50/70 p-3 rounded-2xl border border-rose-100">
+                            <div class="flex items-center gap-1.5 text-rose-700 mb-1">
+                                <i data-lucide="droplet" class="w-3.5 h-3.5 shrink-0"></i>
+                                <span class="text-[11px] font-semibold truncate">Haid Berikutnya</span>
+                            </div>
+                            <p id="est-next-period" class="text-xs font-bold text-slate-800">-</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Ringkasan Utang Ibadah (Qadha Shalat & Shaum Ramadhan) -->
+                <div class="bg-white rounded-3xl p-5 shadow-sm border border-rose-100">
+                    <div class="flex justify-between items-center mb-3">
+                        <h3 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+                            <i data-lucide="bookmark-check" class="w-4 h-4 text-amber-500"></i> Tanggungan Ibadah
+                        </h3>
+                        <button onclick="switchTab('record'); switchSubForm('ibadah');" class="text-xs font-semibold text-rose-600 hover:underline">Kelola &rarr;</button>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div class="p-3 rounded-2xl bg-amber-50/60 border border-amber-100 flex items-center justify-between">
+                            <div>
+                                <p class="text-[11px] text-slate-500 font-medium">Shaum Ramadhan</p>
+                                <p class="text-lg font-extrabold text-amber-700 mt-0.5"><span id="dash-fasting-count">0</span> <span class="text-xs font-normal">Hari</span></p>
+                            </div>
+                            <i data-lucide="moon" class="w-6 h-6 text-amber-400/70 shrink-0"></i>
+                        </div>
+                        <div class="p-3 rounded-2xl bg-sky-50/60 border border-sky-100 flex items-center justify-between">
+                            <div>
+                                <p class="text-[11px] text-slate-500 font-medium">Shalat Tertinggal*</p>
+                                <p class="text-lg font-extrabold text-sky-700 mt-0.5"><span id="dash-prayer-count">0</span> <span class="text-xs font-normal">Waktu</span></p>
+                            </div>
+                            <i data-lucide="clock" class="w-6 h-6 text-sky-400/70 shrink-0"></i>
+                        </div>
+                    </div>
+                    <p class="text-[10px] text-slate-400 mt-2.5 leading-relaxed">*Catatan Fikih: Shalat yang ditinggalkan saat haid tidak diqadha, kecuali waktu shalat yang telah masuk sebelum haid datang namun belum sempat dikerjakan.</p>
+                </div>
+
+                <!-- Indikasi Kehamilan (HPHT) jika diaktifkan -->
+                <div id="dash-hpht-card" class="hidden bg-gradient-to-r from-teal-50 to-emerald-50 rounded-3xl p-5 shadow-sm border border-teal-200">
+                    <div class="flex items-start justify-between gap-2">
+                        <div>
+                            <span class="text-[10px] font-bold uppercase tracking-wider bg-teal-600 text-white px-2 py-0.5 rounded-full">Pantauan Kehamilan</span>
+                            <h3 class="text-sm font-bold text-teal-950 mt-2">Hari Pertama Haid Terakhir (HPHT)</h3>
+                            <p id="dash-hpht-date" class="text-xs text-teal-700 font-medium mt-0.5">-</p>
+                        </div>
+                        <div class="w-10 h-10 rounded-full bg-teal-100 flex items-center justify-center text-teal-600 shrink-0">
+                            <i data-lucide="baby" class="w-5 h-5"></i>
+                        </div>
+                    </div>
+                    <div class="mt-3 pt-3 border-t border-teal-200/60 flex justify-between gap-2 text-xs">
+                        <div>
+                            <span class="text-teal-600 block text-[11px]">Usia Kandungan</span>
+                            <strong id="dash-gestational-age" class="text-teal-900">-</strong>
+                        </div>
+                        <div class="text-right">
+                            <span class="text-teal-600 block text-[11px]">Perkiraan Lahir (HPL)</span>
+                            <strong id="dash-hpl" class="text-teal-900">-</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Riwayat Terakhir -->
+                <div class="bg-white rounded-3xl p-5 shadow-sm border border-rose-100">
+                    <h3 class="text-sm font-bold text-slate-800 mb-3 flex items-center gap-2">
+                        <i data-lucide="history" class="w-4 h-4 text-rose-500"></i> Riwayat Catatan Terakhir
+                    </h3>
+                    <div id="history-list" class="space-y-2.5">
+                        <p class="text-xs text-slate-400 text-center py-4">Belum ada riwayat tersimpan.</p>
+                    </div>
+                </div>
+
+                <!-- Cadangkan & Pulihkan Data -->
+                <div class="bg-white rounded-3xl p-5 shadow-sm border border-rose-100 space-y-3">
+                    <!-- Banner Brand Sakinah Siklus -->
+                    <div class="bg-[#fdf8f3] border border-rose-100/80 rounded-2xl p-3 flex items-center justify-center overflow-hidden">
+                        <img src="logo-sakinah-siklus.jpg" alt="Logo Sakinah Siklus" class="max-h-14 w-auto object-contain" onerror="this.style.display='none'; document.getElementById('brand-fallback-banner').classList.remove('hidden');">
+                        <div id="brand-fallback-banner" class="hidden flex items-center gap-2.5 py-1">
+                            <svg class="w-8 h-8 shrink-0" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M294 84C192 64 96 132 78 234C62 324 114 410 198 438" stroke="#0d4a46" stroke-width="26" stroke-linecap="round"/>
+                                <path d="M198 438C284 466 378 426 418 344C440 298 442 246 424 198" stroke="#85a67e" stroke-width="24" stroke-linecap="round"/>
+                                <path d="M364 64C334 72 318 104 328 134C338 164 370 180 400 170C408 167 415 162 421 156C396 160 372 144 364 118C357 96 365 73 382 60C376 61 370 62 364 64Z" fill="#ef6f5b"/>
+                                <rect x="148" y="156" width="212" height="202" rx="34" fill="#fdfaf6" stroke="#0d4a46" stroke-width="20"/>
+                                <path d="M148 190C148 171 163 156 182 156H326C345 156 360 171 360 190V216H148V190Z" fill="#0d4a46"/>
+                                <rect x="196" y="132" width="22" height="44" rx="11" fill="#0d4a46"/>
+                                <rect x="290" y="132" width="22" height="44" rx="11" fill="#0d4a46"/>
+                                <rect x="184" y="242" width="32" height="26" rx="7" fill="#aec4a8"/>
+                                <rect x="238" y="242" width="32" height="26" rx="7" fill="#aec4a8"/>
+                                <rect x="292" y="242" width="32" height="26" rx="7" fill="#aec4a8"/>
+                                <rect x="184" y="280" width="32" height="26" rx="7" fill="#aec4a8"/>
+                                <rect x="238" y="280" width="32" height="26" rx="7" fill="#aec4a8"/>
+                                <rect x="292" y="280" width="32" height="26" rx="7" fill="#ef6f5b"/>
+                                <path d="M416 336C412 310 426 286 446 276C456 298 444 324 416 336Z" fill="#ef6f5b"/>
+                            </svg>
+                            <div class="leading-tight">
+                                <span class="text-base font-extrabold text-[#0d4a46]">Sakinah</span>
+                                <span class="text-base font-extrabold text-plum-800">Siklus</span>
+                                <span class="block text-[10px] text-[#6d8f67] font-medium">Catatan Siklus & Kesehatan Wanita</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-between gap-2">
+                        <h3 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+                            <i data-lucide="shield-check" class="w-4 h-4 text-emerald-600"></i> Cadangkan Data Lokal
+                        </h3>
+                        <span id="storage-status-badge" class="text-[10px] bg-slate-100 text-slate-500 px-2 py-0.5 rounded-md font-medium">Aman di Perangkat</span>
+                    </div>
+                    <p id="storage-status-desc" class="text-[11px] text-slate-500 leading-relaxed">
+                        Data Sakinah Siklus tersimpan otomatis di browser perangkat Anda. Unduh cadangan JSON secara berkala agar data tetap aman jika membersihkan riwayat browser.
+                    </p>
+                    <div class="grid grid-cols-2 gap-2.5 pt-1">
+                        <button onclick="exportBackupData()" class="py-2.5 px-3 rounded-xl bg-rose-50 hover:bg-rose-100 active:scale-[0.98] text-rose-700 font-bold text-xs flex items-center justify-center gap-1.5 border border-rose-200 transition">
+                            <i data-lucide="download" class="w-3.5 h-3.5"></i> Unduh Backup
+                        </button>
+                        <label class="py-2.5 px-3 rounded-xl bg-slate-50 hover:bg-slate-100 active:scale-[0.98] text-slate-700 font-bold text-xs flex items-center justify-center gap-1.5 border border-slate-200 cursor-pointer transition">
+                            <i data-lucide="upload" class="w-3.5 h-3.5"></i> Pulihkan Data
+                            <input type="file" accept=".json" onchange="importBackupData(event)" class="hidden">
+                        </label>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 2: FORM PENCATATAN LENGKAP -->
+            <section id="tab-record" class="hidden space-y-4">
+
+                <!-- Sub-navigasi Form -->
+                <div class="flex gap-1.5 bg-rose-100/70 p-1.5 rounded-2xl overflow-x-auto no-scrollbar">
+                    <button onclick="switchSubForm('haid')" id="subbtn-haid" class="flex-1 py-2.5 px-3 rounded-xl text-xs font-bold bg-white text-rose-600 shadow-sm transition whitespace-nowrap">Haid & Ovulasi</button>
+                    <button onclick="switchSubForm('nifas')" id="subbtn-nifas" class="flex-1 py-2.5 px-3 rounded-xl text-xs font-semibold text-slate-600 hover:text-rose-600 transition whitespace-nowrap">Nifas</button>
+                    <button onclick="switchSubForm('ibadah')" id="subbtn-ibadah" class="flex-1 py-2.5 px-3 rounded-xl text-xs font-semibold text-slate-600 hover:text-rose-600 transition whitespace-nowrap">Qadha Ibadah</button>
+                    <button onclick="switchSubForm('hamil')" id="subbtn-hamil" class="flex-1 py-2.5 px-3 rounded-xl text-xs font-semibold text-slate-600 hover:text-rose-600 transition whitespace-nowrap">HPHT (Hamil)</button>
+                </div>
+
+                <!-- 1. Form Haid & Perkiraan Ovulasi -->
+                <div id="form-haid" class="bg-white rounded-3xl p-5 shadow-sm border border-rose-100 space-y-4">
+                    <div class="border-b border-slate-100 pb-3">
+                        <h3 class="text-base font-bold text-slate-800">Pencatatan Siklus Haid</h3>
+                        <p class="text-xs text-slate-500 mt-0.5">Catat awal dan akhir keluarnya darah haid (kebiasaan umumnya 6–7 hari).</p>
+                    </div>
+
+                    <div class="space-y-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Tanggal Awal Haid</label>
+                            <input type="date" id="input-haid-start" class="w-full p-3 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-rose-500 focus:ring-2 focus:ring-rose-200">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Tanggal Akhir Haid (Suci / Mandi Wajib)</label>
+                            <input type="date" id="input-haid-end" class="w-full p-3 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-rose-500 focus:ring-2 focus:ring-rose-200">
+                            <span class="text-[11px] text-slate-400 mt-1 block">*Kosongkan jika haid masih berlangsung.</span>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Rata-rata Siklus (Hari)</label>
+                            <input type="number" id="input-cycle-length" value="28" min="21" max="45" class="w-full p-3 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-rose-500">
+                            <span class="text-[11px] text-slate-400 mt-1 block">Digunakan untuk menghitung perkiraan ovulasi (sekitar 14 hari sebelum siklus berikutnya).</span>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Catatan Ciri Darah / Keluhan</label>
+                            <textarea id="input-haid-notes" rows="2" placeholder="Misal: Darah merah kehitaman, kram perut hari ke-1..." class="w-full p-3 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-rose-500"></textarea>
+                        </div>
+                    </div>
+
+                    <button onclick="saveHaidRecord()" class="w-full py-3.5 bg-rose-600 hover:bg-rose-700 active:scale-[0.99] text-white font-bold rounded-2xl text-sm shadow-md shadow-rose-200 transition">
+                        Simpan Catatan Haid
+                    </button>
+                </div>
+
+                <!-- 2. Form Nifas -->
+                <div id="form-nifas" class="hidden bg-white rounded-3xl p-5 shadow-sm border border-rose-100 space-y-4">
+                    <div class="border-b border-slate-100 pb-3">
+                        <h3 class="text-base font-bold text-slate-800">Pencatatan Masa Nifas</h3>
+                        <p class="text-xs text-slate-500 mt-0.5">Darah yang keluar karena melahirkan. Batas maksimal umumnya 40 hari.</p>
+                    </div>
+
+                    <div class="space-y-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Tanggal Melahirkan (Awal Nifas)</label>
+                            <input type="date" id="input-nifas-start" class="w-full p-3 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-rose-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Tanggal Berhenti Darah Nifas</label>
+                            <input type="date" id="input-nifas-end" class="w-full p-3 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-rose-500">
+                            <span class="text-[11px] text-slate-400 mt-1 block">*Jika sudah suci sebelum 40 hari, wajib mandi & shalat.</span>
+                        </div>
+                        <div class="bg-amber-50 p-3 rounded-xl border border-amber-200 text-xs text-amber-800 leading-relaxed">
+                            <strong>Info Otomatis:</strong> Batas 40 hari nifas akan dihitung otomatis dari tanggal melahirkan sebagai pengingat batas maksimal menurut mayoritas ulama.
+                        </div>
+                    </div>
+
+                    <button onclick="saveNifasRecord()" class="w-full py-3.5 bg-rose-600 hover:bg-rose-700 active:scale-[0.99] text-white font-bold rounded-2xl text-sm shadow-md shadow-rose-200 transition">
+                        Simpan Catatan Nifas
+                    </button>
+                </div>
+
+                <!-- 3. Form Shalat & Shaum Ramadhan Tertinggal -->
+                <div id="form-ibadah" class="hidden bg-white rounded-3xl p-5 shadow-sm border border-rose-100 space-y-4">
+                    <div class="border-b border-slate-100 pb-3">
+                        <h3 class="text-base font-bold text-slate-800">Qadha Shalat & Shaum Ramadhan</h3>
+                        <p class="text-xs text-slate-500 mt-0.5">Catat ibadah yang wajib diqadha karena haid atau nifas.</p>
+                    </div>
+
+                    <!-- Bagian Shaum Ramadhan -->
+                    <div class="p-3.5 rounded-2xl bg-amber-50/70 border border-amber-200 space-y-3">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-xs font-bold text-amber-900">1. Utang Shaum Ramadhan</span>
+                            <span class="text-[11px] bg-amber-200/70 text-amber-900 px-2 py-0.5 rounded-md font-semibold">Wajib Qadha</span>
+                        </div>
+                        <div class="flex items-center justify-between bg-white p-2.5 rounded-xl border border-amber-200">
+                            <span class="text-xs text-slate-600">Total Hari Tertinggal:</span>
+                            <div class="flex items-center gap-3">
+                                <button onclick="updateFasting(-1)" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 font-bold text-slate-700">-</button>
+                                <span id="fasting-counter" class="text-base font-extrabold text-amber-700 w-6 text-center">0</span>
+                                <button onclick="updateFasting(1)" class="w-8 h-8 rounded-lg bg-amber-500 hover:bg-amber-600 font-bold text-white">+</button>
+                            </div>
+                        </div>
+                        <p class="text-[11px] text-amber-800 leading-relaxed">
+                            Tambahkan (+) saat haid/nifas di bulan Ramadhan, dan kurangi (-) setiap kali Ukhti menunaikan puasa qadha.
+                        </p>
+                    </div>
+
+                    <!-- Bagian Shalat Tertinggal -->
+                    <div class="p-3.5 rounded-2xl bg-sky-50/70 border border-sky-200 space-y-3">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-xs font-bold text-sky-900">2. Shalat Tertinggal (Saat Awal Haid)</span>
+                            <span class="text-[11px] bg-sky-200/70 text-sky-900 px-2 py-0.5 rounded-md font-semibold">Khusus Awal Waktu</span>
+                        </div>
+                        <p class="text-[11px] text-sky-800 leading-relaxed">
+                            Jika waktu shalat sudah masuk (misal adzan Dzuhur) lalu Anda haid sebelum sempat shalat, maka shalat tersebut wajib diqadha setelah mandi suci (menurut pendapat kuat ulama).
+                        </p>
+                        <div class="flex gap-2">
+                            <select id="input-prayer-name" class="flex-1 p-2.5 rounded-xl border border-sky-200 text-xs bg-white focus:outline-none">
+                                <option value="Subuh">Shalat Subuh</option>
+                                <option value="Dzuhur">Shalat Dzuhur</option>
+                                <option value="Ashar">Shalat Ashar</option>
+                                <option value="Maghrib">Shalat Maghrib</option>
+                                <option value="Isya">Shalat Isya</option>
+                            </select>
+                            <button onclick="addMissedPrayer()" class="px-4 py-2.5 bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold rounded-xl shrink-0">
+                                + Tambah
+                            </button>
+                        </div>
+                        <div id="missed-prayers-list" class="space-y-1.5 pt-1">
+                            <!-- Daftar shalat yang harus diqadha -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 4. Form HPHT (Indikasi Hamil) -->
+                <div id="form-hamil" class="hidden bg-white rounded-3xl p-5 shadow-sm border border-rose-100 space-y-4">
+                    <div class="border-b border-slate-100 pb-3">
+                        <h3 class="text-base font-bold text-slate-800">Catatan HPHT (Indikasi Hamil)</h3>
+                        <p class="text-xs text-slate-500 mt-0.5">Hari Pertama Haid Terakhir untuk menghitung usia janin & Hari Perkiraan Lahir (HPL).</p>
+                    </div>
+
+                    <div class="space-y-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Tanggal HPHT</label>
+                            <input type="date" id="input-hpht-date" class="w-full p-3 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-teal-500">
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <input type="checkbox" id="input-hpht-active" class="w-4 h-4 text-teal-600 rounded focus:ring-teal-500">
+                            <label for="input-hpht-active" class="text-xs font-medium text-slate-700">Tampilkan kartu pantauan kehamilan di Beranda</label>
+                        </div>
+                    </div>
+
+                    <div class="flex gap-2">
+                        <button onclick="saveHphtRecord()" class="flex-1 py-3.5 bg-teal-600 hover:bg-teal-700 text-white font-bold rounded-2xl text-sm shadow-md shadow-teal-100 transition">
+                            Simpan & Hitung HPL
+                        </button>
+                        <button onclick="clearHphtRecord()" class="px-4 py-3.5 bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold rounded-2xl text-xs transition">
+                            Reset
+                        </button>
+                    </div>
+                </div>
+
+            </section>
+
+            <!-- TAB 3: PANDUAN SYARIAH, DALIL & PENJELASAN ULAMA SALAF -->
+            <section id="tab-fiqh" class="hidden space-y-4">
+
+                <div class="bg-gradient-to-r from-plum-900 to-rose-900 text-white p-5 rounded-3xl shadow-md">
+                    <span class="text-[10px] uppercase tracking-widest bg-white/15 px-2.5 py-1 rounded-full text-rose-200 font-semibold">Tinjauan Syariah</span>
+                    <h2 class="text-lg font-bold mt-2">Fikih Haid, Nifas & Istihadhah</h2>
+                    <p class="text-xs text-rose-100/90 mt-1 leading-relaxed">
+                        Merujuk pada Al-Qur'an, As-Sunnah yang shahih, serta penjelasan ulama Ahlus Sunnah wal Jama'ah (seperti Syaikh Ibnu Baz, Syaikh Ibnu Utsaimin, dan Lajnah Daimah).
+                    </p>
+                </div>
+
+                <!-- Filter Topik Fikih -->
+                <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+                    <button onclick="filterFiqh('all', this)" class="fiqh-filter px-3.5 py-2 rounded-full text-xs font-bold bg-rose-600 text-white whitespace-nowrap">Semua</button>
+                    <button onclick="filterFiqh('haid', this)" class="fiqh-filter px-3.5 py-2 rounded-full text-xs font-semibold bg-white text-slate-600 border border-slate-200 whitespace-nowrap">Hukum Haid</button>
+                    <button onclick="filterFiqh('ibadah', this)" class="fiqh-filter px-3.5 py-2 rounded-full text-xs font-semibold bg-white text-slate-600 border border-slate-200 whitespace-nowrap">Shalat & Shaum</button>
+                    <button onclick="filterFiqh('nifas', this)" class="fiqh-filter px-3.5 py-2 rounded-full text-xs font-semibold bg-white text-slate-600 border border-slate-200 whitespace-nowrap">Nifas & Istihadhah</button>
+                </div>
+
+                <!-- Daftar Materi Dalil & Penjelasan -->
+                <div id="fiqh-articles" class="space-y-3.5">
+
+                    <!-- Artikel 1 -->
+                    <article data-category="haid" class="fiqh-card bg-white rounded-3xl p-5 shadow-sm border border-rose-100 space-y-3">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-[11px] font-bold text-rose-600 bg-rose-50 px-2.5 py-1 rounded-lg">Dalil Dasar Haid</span>
+                            <span class="text-[11px] text-slate-400">QS. Al-Baqarah: 222</span>
+                        </div>
+                        <h3 class="text-sm font-bold text-slate-800">Hakikat Haid & Larangan Berhubungan Suami Istri</h3>
+                        <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-100 text-right">
+                            <p class="font-arabic text-lg leading-loose text-slate-800">
+                                وَيَسْـَٔلُونَكَ عَنِ ٱلْمَحِيضِ ۖ قُلْ هُوَ أَذًى فَٱعْتَزِلُوا۟ ٱلنِّسَآءَ فِى ٱلْمَحِيضِ ۖ وَلَا تَقْرَبُوهُنَّ حَتَّىٰ يَطْهُرْنَ
+                            </p>
+                        </div>
+                        <p class="text-xs text-slate-600 leading-relaxed">
+                            <strong>Artinya:</strong> <em>"Mereka bertanya kepadamu tentang haid. Katakanlah: 'Haid itu adalah suatu kotoran'. Oleh sebab itu hendaklah kamu menjauhkan diri dari wanita di waktu haid; dan janganlah kamu mendekati mereka, sebelum mereka suci..."</em> (QS. Al-Baqarah: 222).
+                        </p>
+                        <div class="bg-rose-50/60 p-3 rounded-xl text-xs text-slate-700 leading-relaxed border-l-4 border-rose-500">
+                            <strong>Penjelasan Ulama:</strong> Syaikh Muhammad bin Shalih Al-Utsaimin <em>rahimahullah</em> menjelaskan bahwa haid adalah darah alami yang keluar dari rahim wanita pada waktu tertentu tanpa sebab sakit atau melahirkan. Tidak ada batasan minimal maupun maksimal hari haid menurut pendapat yang kuat; selama darah tersebut adalah darah haid yang dikenal ciri-cirinya, maka berlaku hukum haid.
+                        </div>
+                    </article>
+
+                    <!-- Artikel 2 -->
+                    <article data-category="ibadah" class="fiqh-card bg-white rounded-3xl p-5 shadow-sm border border-rose-100 space-y-3">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-[11px] font-bold text-amber-700 bg-amber-50 px-2.5 py-1 rounded-lg">Qadha Puasa vs Shalat</span>
+                            <span class="text-[11px] text-slate-400">HR. Muslim</span>
+                        </div>
+                        <h3 class="text-sm font-bold text-slate-800">Mengapa Puasa Diqadha Sedangkan Shalat Tidak?</h3>
+                        <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-100 text-right">
+                            <p class="font-arabic text-lg leading-loose text-slate-800">
+                                كَانَ يُصِيبُنَا ذَلِكَ، فَنُؤْمَرُ بِقَضَاءِ الصَّوْمِ، وَلَا نُؤْمَرُ بِقَضَاءِ الصَّلَاةِ
+                            </p>
+                        </div>
+                        <p class="text-xs text-slate-600 leading-relaxed">
+                            <strong>Hadits Aisyah radhiyallahu 'anha:</strong> <em>"Kami dahulu mengalami haid (di masa Rasulullah ﷺ), maka kami diperintahkan untuk mengqadha puasa dan tidak diperintahkan untuk mengqadha shalat."</em> (HR. Muslim no. 335).
+                        </p>
+                        <div class="bg-amber-50/60 p-3 rounded-xl text-xs text-slate-700 leading-relaxed border-l-4 border-amber-500">
+                            <strong>Penjelasan Ulama:</strong> Syaikh Abdul Aziz bin Baz <em>rahimahullah</em> menegaskan bahwa mengqadha shalat yang berulang lima kali sehari akan memberatkan wanita, sedangkan puasa Ramadhan hanya setahun sekali. Adapun jika waktu shalat sudah masuk lalu wanita haid sebelum shalat, maka menurut Syaikh Ibnu Utsaimin ia wajib mengqadha shalat tersebut setelah mandi suci.
+                        </div>
+                    </article>
+
+                    <!-- Artikel 3 -->
+                    <article data-category="haid" class="fiqh-card bg-white rounded-3xl p-5 shadow-sm border border-rose-100 space-y-3">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-[11px] font-bold text-purple-700 bg-purple-50 px-2.5 py-1 rounded-lg">Tanda Suci Haid</span>
+                            <span class="text-[11px] text-slate-400">HR. Bukhari & Abu Dawud</span>
+                        </div>
+                        <h3 class="text-sm font-bold text-slate-800">Hukum Cairan Keruh (Kudrah) & Kekuningan (Shufrah)</h3>
+                        <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-100 text-right">
+                            <p class="font-arabic text-lg leading-loose text-slate-800">
+                                كُنَّا لَا نَعُدُّ الْكُدْرَةَ وَالصُّفْرَةَ بَعْدَ الطُّهْرِ شَيْئًا
+                            </p>
+                        </div>
+                        <p class="text-xs text-slate-600 leading-relaxed">
+                            <strong>Ummu 'Athiyyah radhiyallahu 'anha berkata:</strong> <em>"Kami dahulu tidak menganggap cairan keruh dan kekuningan setelah suci sebagai bagian dari haid sedikit pun."</em> (HR. Bukhari no. 326 & Abu Dawud no. 307).
+                        </p>
+                        <div class="bg-purple-50/60 p-3 rounded-xl text-xs text-slate-700 leading-relaxed border-l-4 border-purple-500">
+                            <strong>Penjelasan Ulama:</strong> Jika cairan keruh atau kuning keluar bersambung dengan masa haid sebelum tanda suci muncul, maka dihukumi haid. Jika keluar setelah tanda suci (seperti <em>qashshah baidha'</em> atau keringnya kapas), maka bukan haid dan tetap wajib shalat serta berpuasa.
+                        </div>
+                    </article>
+
+                    <!-- Artikel 4 -->
+                    <article data-category="nifas" class="fiqh-card bg-white rounded-3xl p-5 shadow-sm border border-rose-100 space-y-3">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-[11px] font-bold text-teal-700 bg-teal-50 px-2.5 py-1 rounded-lg">Batas Masa Nifas</span>
+                            <span class="text-[11px] text-slate-400">HR. Tirmidzi & Abu Dawud</span>
+                        </div>
+                        <h3 class="text-sm font-bold text-slate-800">Ketentuan Masa Nifas & Istihadhah</h3>
+                        <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-100 text-right">
+                            <p class="font-arabic text-lg leading-loose text-slate-800">
+                                كَانَتِ النُّفَسَاءُ تَجْلِسُ عَلَى عَهْدِ رَسُولِ اللَّهِ ﷺ أَرْبَعِينَ يَوْمًا
+                            </p>
+                        </div>
+                        <p class="text-xs text-slate-600 leading-relaxed">
+                            <strong>Ummu Salamah radhiyallahu 'anha berkata:</strong> <em>"Para wanita yang nifas di masa Rasulullah ﷺ duduk (meninggalkan shalat) selama empat puluh hari."</em> (HR. Abu Dawud no. 311, Tirmidzi no. 139).
+                        </p>
+                        <div class="bg-teal-50/60 p-3 rounded-xl text-xs text-slate-700 leading-relaxed border-l-4 border-teal-500">
+                            <strong>Penjelasan Ulama:</strong> Tidak ada batas minimal masa nifas; jika darah berhenti sebelum 40 hari, ibu wajib segera mandi wajib dan shalat. Batas umumnya 40 hari; jika darah berlanjut setelah 40 hari dan sesuai jadwal haid kebiasaannya, maka dihukumi haid, namun jika tidak sesuai maka dihukumi darah penyakit (istihadhah).
+                        </div>
+                    </article>
+
+                    <!-- Artikel 5 -->
+                    <article data-category="ibadah" class="fiqh-card bg-white rounded-3xl p-5 shadow-sm border border-rose-100 space-y-3">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg">Amalan Saat Haid</span>
+                            <span class="text-[11px] text-slate-400">Fatwa Ulama</span>
+                        </div>
+                        <h3 class="text-sm font-bold text-slate-800">Membaca Al-Qur'an & Dzikir Bagi Wanita Haid</h3>
+                        <p class="text-xs text-slate-600 leading-relaxed">
+                            Wanita haid dan nifas dilarang mengerjakan shalat, puasa, thawaf di Ka'bah, dan berdiam diri di dalam masjid. Namun dzikir, istighfar, doa, sedekah, serta menuntut ilmu tetap dianjurkan.
+                        </p>
+                        <div class="bg-emerald-50/60 p-3 rounded-xl text-xs text-slate-700 leading-relaxed border-l-4 border-emerald-500">
+                            <strong>Penjelasan Ulama:</strong> Menurut pendapat yang kuat di kalangan ulama seperti Syaikhul Islam Ibnu Taimiyah, Syaikh Ibnu Baz, dan Syaikh Ibnu Utsaimin, wanita haid diperbolehkan membaca Al-Qur'an (baik hafalan maupun melalui gawai/pembatas) tanpa menyentuh mushaf secara langsung.
+                        </div>
+                    </article>
+
+                </div>
+            </section>
+
+        </main>
+
+        <!-- Bottom Navigation Bar (Mobile First) -->
+        <nav class="fixed bottom-0 left-0 right-0 max-w-md mx-auto bg-white/95 backdrop-blur-md border-t border-rose-100 px-6 py-2.5 flex justify-between items-center z-40 shadow-[0_-4px_20px_rgba(244,63,94,0.06)]">
+            <button onclick="switchTab('home')" id="nav-home" class="flex flex-col items-center gap-1 text-rose-600 transition min-w-[64px]">
+                <div class="p-1.5 rounded-xl bg-rose-50">
+                    <i data-lucide="heart-pulse" class="w-5 h-5"></i>
+                </div>
+                <span class="text-[11px] font-bold">Beranda</span>
+            </button>
+
+            <button onclick="switchTab('record')" id="nav-record" class="flex flex-col items-center gap-1 text-slate-400 hover:text-rose-500 transition min-w-[64px]">
+                <div class="p-1.5 rounded-xl">
+                    <i data-lucide="plus-circle" class="w-5 h-5"></i>
+                </div>
+                <span class="text-[11px] font-semibold">Catat</span>
+            </button>
+
+            <button onclick="switchTab('fiqh')" id="nav-fiqh" class="flex flex-col items-center gap-1 text-slate-400 hover:text-rose-500 transition min-w-[64px]">
+                <div class="p-1.5 rounded-xl">
+                    <i data-lucide="book-open" class="w-5 h-5"></i>
+                </div>
+                <span class="text-[11px] font-semibold">Dalil & Fikih</span>
+            </button>
+        </nav>
+
+        <!-- Modal Kalender Masehi & Hijriah -->
+        <div id="calendar-modal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+            <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl max-h-[90vh] overflow-y-auto">
+                <div class="flex justify-between items-center pb-3 border-b border-slate-100">
+                    <div>
+                        <h3 class="text-base font-bold text-slate-800">Kalender Masehi & Hijriah</h3>
+                        <p id="cal-header-subtitle" class="text-xs text-rose-600 font-medium mt-0.5">-</p>
+                    </div>
+                    <button onclick="closeCalendarModal()" class="p-2 rounded-full bg-slate-100 text-slate-600 hover:bg-rose-100 hover:text-rose-600">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </div>
+
+                <!-- Navigasi Bulan -->
+                <div class="flex justify-between items-center my-4">
+                    <button onclick="changeCalMonth(-1)" class="p-2 rounded-xl border border-slate-200 hover:bg-rose-50 text-slate-600">
+                        <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                    </button>
+                    <div class="text-center">
+                        <h4 id="cal-month-year" class="text-sm font-bold text-slate-800">-</h4>
+                        <p id="cal-hijri-month-year" class="text-xs text-amber-600 font-semibold">-</p>
+                    </div>
+                    <button onclick="changeCalMonth(1)" class="p-2 rounded-xl border border-slate-200 hover:bg-rose-50 text-slate-600">
+                        <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                    </button>
+                </div>
+
+                <!-- Nama Hari -->
+                <div class="grid grid-cols-7 gap-1 text-center mb-2">
+                    <span class="text-[11px] font-bold text-rose-500">Min</span>
+                    <span class="text-[11px] font-bold text-slate-500">Sen</span>
+                    <span class="text-[11px] font-bold text-slate-500">Sel</span>
+                    <span class="text-[11px] font-bold text-slate-500">Rab</span>
+                    <span class="text-[11px] font-bold text-slate-500">Kam</span>
+                    <span class="text-[11px] font-bold text-emerald-600">Jum</span>
+                    <span class="text-[11px] font-bold text-slate-500">Sab</span>
+                </div>
+
+                <!-- Grid Tanggal -->
+                <div id="cal-days-grid" class="grid grid-cols-7 gap-1.5">
+                    <!-- Diisi oleh JS -->
+                </div>
+
+                <!-- Legenda Warna -->
+                <div class="mt-4 pt-3 border-t border-slate-100 flex flex-wrap gap-3 text-[11px] text-slate-600">
+                    <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span> Haid</div>
+                    <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-purple-500"></span> Perkiraan Ovulasi</div>
+                    <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> Nifas</div>
+                    <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full border-2 border-rose-600"></span> Hari Ini</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal Pendataan Diri (Profil & Kesehatan) -->
+        <div id="profile-modal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+            <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl max-h-[92vh] overflow-y-auto space-y-4">
+                <div class="flex justify-between items-center pb-3 border-b border-slate-100 sticky top-0 bg-white z-10">
+                    <div>
+                        <h3 class="text-base font-bold text-slate-800">Pendataan Diri & Kesehatan</h3>
+                        <p class="text-xs text-slate-500 mt-0.5">Data penunjang akurasi siklus & pemantauan kesehatan</p>
+                    </div>
+                    <button onclick="closeProfileModal()" class="p-2 rounded-full bg-slate-100 text-slate-600 hover:bg-rose-100 hover:text-rose-600">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </div>
+
+                <div class="space-y-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Lengkap / Panggilan</label>
+                        <input type="text" id="prof-name" placeholder="Contoh: Aisyah" class="w-full p-3 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-rose-500">
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Tanggal Lahir</label>
+                            <input type="date" id="prof-dob" onchange="previewCalculatedAge()" class="w-full p-3 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-rose-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Usia Saat Ini</label>
+                            <input type="text" id="prof-age-display" readonly placeholder="Otomatis" class="w-full p-3 rounded-xl border border-slate-100 bg-slate-50 text-sm font-semibold text-rose-600">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Tinggi Badan (cm)</label>
+                            <input type="number" id="prof-height" oninput="previewBMI()" placeholder="158" min="100" max="220" class="w-full p-3 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-rose-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Berat Badan (kg)</label>
+                            <input type="number" id="prof-weight" oninput="previewBMI()" placeholder="52" min="25" max="200" step="0.1" class="w-full p-3 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-rose-500">
+                        </div>
+                    </div>
+
+                    <!-- Info IMT (Indeks Massa Tubuh) Otomatis -->
+                    <div id="prof-bmi-box" class="hidden bg-rose-50/70 border border-rose-100 rounded-xl p-2.5 flex justify-between items-center text-xs">
+                        <span class="text-slate-600">Indeks Massa Tubuh (IMT):</span>
+                        <span id="prof-bmi-value" class="font-bold text-rose-700">-</span>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Golongan Darah</label>
+                            <select id="prof-blood" class="w-full p-3 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:border-rose-500">
+                                <option value="">Pilih</option>
+                                <option value="A">A</option>
+                                <option value="B">B</option>
+                                <option value="AB">AB</option>
+                                <option value="O">O</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Status Pernikahan</label>
+                            <select id="prof-marital" class="w-full p-3 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:border-rose-500">
+                                <option value="Belum Menikah">Belum Menikah</option>
+                                <option value="Menikah">Menikah</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Kebiasaan Lama Haid</label>
+                            <input type="number" id="prof-avg-period" value="7" min="1" max="15" class="w-full p-3 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-rose-500">
+                            <span class="text-[10px] text-slate-400">Hari (patokan fikih kebiasaan)</span>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Kebiasaan Siklus</label>
+                            <input type="number" id="prof-avg-cycle" value="28" min="21" max="45" class="w-full p-3 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-rose-500">
+                            <span class="text-[10px] text-slate-400">Hari (antar awal haid)</span>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Riwayat Kesehatan / Alergi / Catatan Medis</label>
+                        <textarea id="prof-medical-notes" rows="2" placeholder="Misal: Anemia ringan, PCOS, riwayat caesar, alergi obat..." class="w-full p-3 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-rose-500"></textarea>
+                    </div>
+                </div>
+
+                <button onclick="saveProfileData()" class="w-full py-3.5 bg-rose-600 hover:bg-rose-700 active:scale-[0.99] text-white font-bold rounded-2xl text-sm shadow-md shadow-rose-200 transition">
+                    Simpan Data Diri
+                </button>
+            </div>
+        </div>
+
+        <!-- Custom Toast Notification -->
+        <div id="toast" class="fixed top-5 left-1/2 -translate-x-1/2 bg-slate-900/95 text-white px-4 py-2.5 rounded-full text-xs font-medium shadow-xl z-50 hidden items-center gap-2 transition-all">
+            <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+            <span id="toast-msg">Tersimpan</span>
+        </div>
+
+    </div>
+
+    <script>
+        // Inisialisasi ikon Lucide
+        lucide.createIcons();
+
+        const STORAGE_KEY = 'sakinahSiklusData';
+        const LEGACY_STORAGE_KEY = 'nisaCareData';
+        let memoryFallbackData = null;
+        let storagePersistentAvailable = true;
+
+        // Struktur default data Sakinah Siklus
+        const defaultAppData = {
+            appName: 'Sakinah Siklus',
+            profile: {
+                name: '',
+                dob: '',
+                height: '',
+                weight: '',
+                bloodType: '',
+                maritalStatus: 'Belum Menikah',
+                avgPeriodDays: 7,
+                avgCycleDays: 28,
+                medicalNotes: ''
+            },
+            haidRecords: [],      // { id, type, start, end, cycleLength, notes }
+            nifasRecords: [],     // { id, type, start, end, max40Date }
+            fastingDebt: 0,       // Jumlah hari shaum Ramadhan tertinggal
+            missedPrayers: [],    // [{ id, name, date }]
+            hpht: { date: '', active: false }
+        };
+
+        function normalizeAppData(parsed) {
+            const base = JSON.parse(JSON.stringify(defaultAppData));
+            if (!parsed || typeof parsed !== 'object') {
+                return base;
+            }
+
+            return {
+                ...base,
+                ...parsed,
+                appName: 'Sakinah Siklus',
+                profile: {
+                    ...base.profile,
+                    ...(parsed.profile || {})
+                },
+                haidRecords: Array.isArray(parsed.haidRecords) ? parsed.haidRecords : [],
+                nifasRecords: Array.isArray(parsed.nifasRecords) ? parsed.nifasRecords : [],
+                fastingDebt: Number.isFinite(Number(parsed.fastingDebt)) ? Math.max(0, parseInt(parsed.fastingDebt, 10)) : 0,
+                missedPrayers: Array.isArray(parsed.missedPrayers) ? parsed.missedPrayers : [],
+                hpht: {
+                    date: parsed.hpht && parsed.hpht.date ? parsed.hpht.date : '',
+                    active: Boolean(parsed.hpht && parsed.hpht.active)
+                }
+            };
+        }
+
+        function readStorageSafely(storageObj, key) {
+            try {
+                if (!storageObj) return null;
+                const raw = storageObj.getItem(key);
+                if (!raw) return null;
+                return JSON.parse(raw);
+            } catch (err) {
+                return null;
+            }
+        }
+
+        function writeStorageSafely(storageObj, key, valueStr) {
+            try {
+                if (!storageObj) return false;
+                storageObj.setItem(key, valueStr);
+                return storageObj.getItem(key) === valueStr;
+            } catch (err) {
+                return false;
+            }
+        }
+
+        // Memuat data dari localStorage (dengan fallback sessionStorage & memori sesi) serta migrasi kunci lama
+        function loadInitialData() {
+            let parsed = null;
+            let loadedFromLocal = false;
+
+            const rawCurrentLocal = readStorageSafely(localStorage, STORAGE_KEY);
+            const rawLegacyLocal = readStorageSafely(localStorage, LEGACY_STORAGE_KEY);
+            const rawSession = readStorageSafely(sessionStorage, STORAGE_KEY);
+
+            if (rawCurrentLocal) {
+                parsed = rawCurrentLocal;
+                loadedFromLocal = true;
+            } else if (rawLegacyLocal) {
+                parsed = rawLegacyLocal;
+                loadedFromLocal = true;
+            } else if (rawSession) {
+                parsed = rawSession;
+            } else if (memoryFallbackData) {
+                parsed = memoryFallbackData;
+            }
+
+            const normalized = normalizeAppData(parsed);
+            const serialized = JSON.stringify(normalized);
+            memoryFallbackData = normalizeAppData(normalized);
+
+            const canWriteLocal = writeStorageSafely(localStorage, STORAGE_KEY, serialized);
+            writeStorageSafely(sessionStorage, STORAGE_KEY, serialized);
+
+            storagePersistentAvailable = canWriteLocal || loadedFromLocal;
+
+            if (!rawCurrentLocal && rawLegacyLocal && canWriteLocal) {
+                writeStorageSafely(localStorage, STORAGE_KEY, serialized);
+            }
+
+            return normalized;
+        }
+
+        let appData = loadInitialData();
+        let currentCalDate = new Date();
+
+        function updateStorageStatusUI() {
+            const badge = document.getElementById('storage-status-badge');
+            const desc = document.getElementById('storage-status-desc');
+            if (!badge || !desc) return;
+
+            if (storagePersistentAvailable) {
+                badge.textContent = 'Tersimpan di Browser';
+                badge.className = 'text-[10px] bg-emerald-50 text-emerald-700 border border-emerald-200 px-2 py-0.5 rounded-md font-semibold';
+                desc.textContent = 'Data Sakinah Siklus tersimpan otomatis di browser perangkat Anda (bukan di server). Hindari mode Samaran/Incognito dan unduh cadangan JSON secara berkala.';
+            } else {
+                badge.textContent = 'Mode Terbatas';
+                badge.className = 'text-[10px] bg-amber-50 text-amber-800 border border-amber-200 px-2 py-0.5 rounded-md font-semibold';
+                desc.textContent = 'Browser membatasi penyimpanan permanen (misalnya mode Samaran/Incognito atau blokir site data). Data hanya bertahan sementara di sesi ini—segera Unduh Backup JSON agar tidak hilang.';
+            }
+        }
+
+        // Fungsi menyimpan ke localStorage dan cadangan sesi, lalu memperbarui tampilan
+        function saveData() {
+            appData = normalizeAppData(appData);
+            const serialized = JSON.stringify(appData);
+            memoryFallbackData = normalizeAppData(appData);
+
+            const savedLocal = writeStorageSafely(localStorage, STORAGE_KEY, serialized);
+            const savedSession = writeStorageSafely(sessionStorage, STORAGE_KEY, serialized);
+            storagePersistentAvailable = savedLocal;
+
+            if (!savedLocal && !savedSession) {
+                showToast('Penyimpanan browser diblokir; data aktif di sesi ini');
+            }
+            updateStorageStatusUI();
+            renderDashboard();
+        }
+
+        // Notifikasi toast kustom
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-msg').textContent = message;
+            toast.classList.remove('hidden');
+            toast.classList.add('flex');
+            clearTimeout(window.sakinahToastTimer);
+            window.sakinahToastTimer = setTimeout(() => {
+                toast.classList.add('hidden');
+                toast.classList.remove('flex');
+            }, 3000);
+        }
+
+        // Format tanggal Masehi & Hijriah
+        function formatMasehi(dateObj) {
+            return new Intl.DateTimeFormat('id-ID', {
+                weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
+            }).format(dateObj);
+        }
+
+        function formatShortMasehi(dateStr) {
+            if (!dateStr) return '-';
+            const d = new Date(dateStr + 'T00:00:00');
+            if (isNaN(d.getTime())) return '-';
+            return new Intl.DateTimeFormat('id-ID', {
+                day: 'numeric', month: 'short', year: 'numeric'
+            }).format(d);
+        }
+
+        function getHijriString(dateObj, options = { day: 'numeric', month: 'long', year: 'numeric' }) {
+            try {
+                return new Intl.DateTimeFormat('id-ID-u-ca-islamic-umalqura', options).format(dateObj);
+            } catch (e) {
+                return new Intl.DateTimeFormat('id-ID-u-ca-islamic', options).format(dateObj);
+            }
+        }
+
+        function getHijriDayOnly(dateObj) {
+            try {
+                return new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', { day: 'numeric' }).format(dateObj);
+            } catch (e) {
+                return '';
+            }
+        }
+
+        // Set tanggal header hari ini
+        function initHeaderDates() {
+            const now = new Date();
+            document.getElementById('masehi-date').textContent = formatMasehi(now);
+            document.getElementById('hijri-date').textContent = getHijriString(now);
+        }
+
+        // Navigasi tab utama
+        function switchTab(tabName) {
+            ['home', 'record', 'fiqh'].forEach(t => {
+                document.getElementById(`tab-${t}`).classList.add('hidden');
+                const navBtn = document.getElementById(`nav-${t}`);
+                navBtn.classList.remove('text-rose-600');
+                navBtn.classList.add('text-slate-400');
+                navBtn.querySelector('div').classList.remove('bg-rose-50');
+            });
+
+            document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+            const activeBtn = document.getElementById(`nav-${tabName}`);
+            activeBtn.classList.remove('text-slate-400');
+            activeBtn.classList.add('text-rose-600');
+            activeBtn.querySelector('div').classList.add('bg-rose-50');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Navigasi sub-form pada tab Catat
+        function switchSubForm(formName) {
+            ['haid', 'nifas', 'ibadah', 'hamil'].forEach(f => {
+                document.getElementById(`form-${f}`).classList.add('hidden');
+                const btn = document.getElementById(`subbtn-${f}`);
+                btn.classList.remove('bg-white', 'text-rose-600', 'shadow-sm', 'font-bold');
+                btn.classList.add('text-slate-600', 'font-semibold');
+            });
+
+            document.getElementById(`form-${formName}`).classList.remove('hidden');
+            const activeBtn = document.getElementById(`subbtn-${formName}`);
+            activeBtn.classList.add('bg-white', 'text-rose-600', 'shadow-sm', 'font-bold');
+            activeBtn.classList.remove('text-slate-600', 'font-semibold');
+        }
+
+        // Logika simpan catatan haid
+        function saveHaidRecord() {
+            const start = document.getElementById('input-haid-start').value;
+            const end = document.getElementById('input-haid-end').value;
+            const cycleLength = parseInt(document.getElementById('input-cycle-length').value, 10) || 28;
+            const notes = document.getElementById('input-haid-notes').value.trim();
+
+            if (!start) {
+                showToast('Harap isi tanggal awal haid!');
+                return;
+            }
+            if (end && end < start) {
+                showToast('Tanggal akhir tidak boleh sebelum awal haid.');
+                return;
+            }
+
+            const existingIdx = appData.haidRecords.findIndex(r => r.start === start);
+            if (existingIdx > -1) {
+                appData.haidRecords[existingIdx] = { ...appData.haidRecords[existingIdx], end, cycleLength, notes };
+            } else {
+                appData.haidRecords.unshift({
+                    id: Date.now(),
+                    type: 'Haid',
+                    start,
+                    end,
+                    cycleLength,
+                    notes
+                });
+            }
+
+            saveData();
+            showToast('Catatan haid tersimpan di Sakinah Siklus');
+            switchTab('home');
+        }
+
+        // Logika simpan catatan nifas
+        function saveNifasRecord() {
+            const start = document.getElementById('input-nifas-start').value;
+            const end = document.getElementById('input-nifas-end').value;
+
+            if (!start) {
+                showToast('Harap isi tanggal melahirkan (awal nifas)!');
+                return;
+            }
+            if (end && end < start) {
+                showToast('Tanggal berhenti nifas tidak boleh sebelum awal nifas.');
+                return;
+            }
+
+            const startDate = new Date(start + 'T00:00:00');
+            const max40 = new Date(startDate);
+            max40.setDate(max40.getDate() + 40);
+            const max40Str = max40.toISOString().split('T')[0];
+
+            appData.nifasRecords.unshift({
+                id: Date.now(),
+                type: 'Nifas',
+                start,
+                end,
+                max40Date: max40Str
+            });
+
+            saveData();
+            showToast('Catatan nifas tersimpan di Sakinah Siklus');
+            switchTab('home');
+        }
+
+        // Logika utang shaum Ramadhan
+        function updateFasting(delta) {
+            appData.fastingDebt = Math.max(0, appData.fastingDebt + delta);
+            document.getElementById('fasting-counter').textContent = appData.fastingDebt;
+            saveData();
+        }
+
+        // Logika shalat tertinggal
+        function addMissedPrayer() {
+            const name = document.getElementById('input-prayer-name').value;
+            const today = new Date().toISOString().split('T')[0];
+            appData.missedPrayers.push({
+                id: Date.now(),
+                name,
+                date: today
+            });
+            saveData();
+            renderMissedPrayers();
+            showToast(`Shalat ${name} ditambahkan ke daftar qadha`);
+        }
+
+        function removeMissedPrayer(id) {
+            appData.missedPrayers = appData.missedPrayers.filter(p => p.id !== id);
+            saveData();
+            renderMissedPrayers();
+            showToast('Alhamdulillah, shalat telah ditandai selesai');
+        }
+
+        function renderMissedPrayers() {
+            const container = document.getElementById('missed-prayers-list');
+            if (appData.missedPrayers.length === 0) {
+                container.innerHTML = `<p class="text-[11px] text-slate-400 italic">Tidak ada tanggungan qadha shalat.</p>`;
+                return;
+            }
+            container.innerHTML = appData.missedPrayers.map(p => `
+                <div class="flex items-center justify-between bg-white px-3 py-2 rounded-xl border border-sky-100 text-xs">
+                    <div>
+                        <span class="font-bold text-slate-700">${p.name}</span>
+                        <span class="text-[10px] text-slate-400 ml-1.5">(${formatShortMasehi(p.date)})</span>
+                    </div>
+                    <button onclick="removeMissedPrayer(${p.id})" class="text-[11px] font-semibold text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-lg hover:bg-emerald-100">
+                        Selesai Qadha
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        // Logika HPHT kehamilan
+        function saveHphtRecord() {
+            const date = document.getElementById('input-hpht-date').value;
+            const active = document.getElementById('input-hpht-active').checked;
+            if (!date) {
+                showToast('Pilih tanggal HPHT terlebih dahulu');
+                return;
+            }
+            appData.hpht = { date, active };
+            saveData();
+            showToast('Data HPHT & Perkiraan Lahir disimpan');
+            switchTab('home');
+        }
+
+        function clearHphtRecord() {
+            appData.hpht = { date: '', active: false };
+            document.getElementById('input-hpht-date').value = '';
+            document.getElementById('input-hpht-active').checked = false;
+            saveData();
+            showToast('Data HPHT direset');
+        }
+
+        // Render beranda utama
+        function renderDashboard() {
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+
+            renderProfileSummary();
+
+            document.getElementById('dash-fasting-count').textContent = appData.fastingDebt;
+            document.getElementById('fasting-counter').textContent = appData.fastingDebt;
+            document.getElementById('dash-prayer-count').textContent = appData.missedPrayers.length;
+            renderMissedPrayers();
+
+            const latestNifas = appData.nifasRecords[0];
+            const latestHaid = appData.haidRecords[0];
+
+            const badgeEl = document.getElementById('cycle-badge');
+            const dayCountEl = document.getElementById('status-day-count');
+            const titleEl = document.getElementById('status-title');
+            const descEl = document.getElementById('status-desc');
+            const ovulEl = document.getElementById('est-ovulation');
+            const nextPeriodEl = document.getElementById('est-next-period');
+
+            if (latestNifas && !latestNifas.end) {
+                const startD = new Date(latestNifas.start + 'T00:00:00');
+                const diffDays = Math.floor((today - startD) / (1000 * 60 * 60 * 24)) + 1;
+                badgeEl.textContent = 'Masa Nifas';
+                badgeEl.className = 'text-xs font-semibold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 border border-amber-200';
+                dayCountEl.textContent = diffDays > 0 ? diffDays : 1;
+                titleEl.textContent = `Nifas Hari Ke-${diffDays > 0 ? diffDays : 1}`;
+                descEl.textContent = `Batas maksimal 40 hari jatuh pada ${formatShortMasehi(latestNifas.max40Date)}. Jika darah berhenti sebelum itu, segera mandi wajib.`;
+                ovulEl.textContent = 'Masa Nifas';
+                nextPeriodEl.textContent = '-';
+            } else if (latestHaid) {
+                const startD = new Date(latestHaid.start + 'T00:00:00');
+                const cycleLen = latestHaid.cycleLength || appData.profile.avgCycleDays || 28;
+
+                const nextPeriodD = new Date(startD);
+                nextPeriodD.setDate(nextPeriodD.getDate() + cycleLen);
+
+                const ovulationD = new Date(nextPeriodD);
+                ovulationD.setDate(ovulationD.getDate() - 14);
+
+                ovulEl.textContent = formatShortMasehi(ovulationD.toISOString().split('T')[0]);
+                nextPeriodEl.textContent = formatShortMasehi(nextPeriodD.toISOString().split('T')[0]);
+
+                if (!latestHaid.end) {
+                    const diffDays = Math.floor((today - startD) / (1000 * 60 * 60 * 24)) + 1;
+                    badgeEl.textContent = 'Sedang Haid';
+                    badgeEl.className = 'text-xs font-semibold px-2.5 py-1 rounded-full bg-rose-100 text-rose-700 border border-rose-200';
+                    dayCountEl.textContent = diffDays > 0 ? diffDays : 1;
+                    titleEl.textContent = `Haid Hari Ke-${diffDays > 0 ? diffDays : 1}`;
+                    descEl.textContent = 'Perbanyak dzikir, istighfar, dan sedekah. Jangan lupa catat tanggal suci ketika darah berhenti.';
+                } else {
+                    const endD = new Date(latestHaid.end + 'T00:00:00');
+                    const cleanDays = Math.floor((today - endD) / (1000 * 60 * 60 * 24)) + 1;
+                    badgeEl.textContent = 'Masa Suci';
+                    badgeEl.className = 'text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-600 border border-emerald-200';
+                    dayCountEl.textContent = cleanDays > 0 ? cleanDays : 1;
+                    titleEl.textContent = `Masa Suci (Hari Ke-${cleanDays > 0 ? cleanDays : 1})`;
+                    descEl.textContent = `Haid terakhir selesai pada ${formatShortMasehi(latestHaid.end)}.`;
+                }
+            }
+
+            // Render kartu HPHT kehamilan
+            const hphtCard = document.getElementById('dash-hpht-card');
+            if (appData.hpht && appData.hpht.active && appData.hpht.date) {
+                hphtCard.classList.remove('hidden');
+                const hphtD = new Date(appData.hpht.date + 'T00:00:00');
+                const diffTime = today - hphtD;
+                const totalDays = Math.max(0, Math.floor(diffTime / (1000 * 60 * 60 * 24)));
+                const weeks = Math.floor(totalDays / 7);
+                const days = totalDays % 7;
+
+                const hplD = new Date(hphtD);
+                hplD.setDate(hplD.getDate() + 280);
+
+                document.getElementById('dash-hpht-date').textContent = formatShortMasehi(appData.hpht.date);
+                document.getElementById('dash-gestational-age').textContent = `${weeks} Minggu ${days} Hari`;
+                document.getElementById('dash-hpl').textContent = formatShortMasehi(hplD.toISOString().split('T')[0]);
+
+                document.getElementById('input-hpht-date').value = appData.hpht.date;
+                document.getElementById('input-hpht-active').checked = appData.hpht.active;
+            } else {
+                hphtCard.classList.add('hidden');
+            }
+
+            // Render riwayat gabungan
+            const historyContainer = document.getElementById('history-list');
+            const allHistory = [
+                ...appData.haidRecords.map(r => ({ ...r, kind: 'Haid' })),
+                ...appData.nifasRecords.map(r => ({ ...r, kind: 'Nifas' }))
+            ].sort((a, b) => new Date(b.start) - new Date(a.start)).slice(0, 5);
+
+            if (allHistory.length === 0) {
+                historyContainer.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">Belum ada riwayat siklus tercatat.</p>`;
+            } else {
+                historyContainer.innerHTML = allHistory.map(item => {
+                    const isHaid = item.kind === 'Haid';
+                    const durationText = item.end
+                        ? `${Math.floor((new Date(item.end + 'T00:00:00') - new Date(item.start + 'T00:00:00')) / 86400000) + 1} Hari`
+                        : 'Berlangsung';
+                    return `
+                        <div class="flex items-center justify-between p-3 rounded-2xl bg-slate-50 border border-slate-100">
+                            <div class="flex items-center gap-3">
+                                <div class="w-9 h-9 rounded-xl ${isHaid ? 'bg-rose-100 text-rose-600' : 'bg-amber-100 text-amber-700'} flex items-center justify-center font-bold text-xs">
+                                    ${isHaid ? 'H' : 'N'}
+                                </div>
+                                <div>
+                                    <p class="text-xs font-bold text-slate-800">${item.kind}: ${formatShortMasehi(item.start)}</p>
+                                    <p class="text-[11px] text-slate-500">Selesai: ${item.end ? formatShortMasehi(item.end) : 'Belum selesai'}</p>
+                                </div>
+                            </div>
+                            <span class="text-[11px] font-bold px-2.5 py-1 rounded-lg ${item.end ? 'bg-white text-slate-600 border border-slate-200' : 'bg-rose-500 text-white'}">
+                                ${durationText}
+                            </span>
+                        </div>
+                    `;
+                }).join('');
+            }
+        }
+
+        // Filter artikel fikih
+        function filterFiqh(category, clickedEl) {
+            document.querySelectorAll('.fiqh-filter').forEach(btn => {
+                btn.classList.remove('bg-rose-600', 'text-white', 'font-bold');
+                btn.classList.add('bg-white', 'text-slate-600', 'font-semibold', 'border', 'border-slate-200');
+            });
+            if (clickedEl) {
+                clickedEl.classList.add('bg-rose-600', 'text-white', 'font-bold');
+                clickedEl.classList.remove('bg-white', 'text-slate-600', 'font-semibold', 'border', 'border-slate-200');
+            }
+
+            document.querySelectorAll('.fiqh-card').forEach(card => {
+                if (category === 'all' || card.dataset.category === category) {
+                    card.classList.remove('hidden');
+                } else {
+                    card.classList.add('hidden');
+                }
+            });
+        }
+
+        // Modal Kalender Masehi & Hijriah
+        function openCalendarModal() {
+            currentCalDate = new Date();
+            renderCalendar();
+            document.getElementById('calendar-modal').classList.remove('hidden');
+        }
+
+        function closeCalendarModal() {
+            document.getElementById('calendar-modal').classList.add('hidden');
+        }
+
+        function changeCalMonth(delta) {
+            currentCalDate.setMonth(currentCalDate.getMonth() + delta);
+            renderCalendar();
+        }
+
+        function renderCalendar() {
+            const year = currentCalDate.getFullYear();
+            const month = currentCalDate.getMonth();
+
+            const monthName = new Intl.DateTimeFormat('id-ID', { month: 'long', year: 'numeric' }).format(currentCalDate);
+            const hijriMonthName = getHijriString(new Date(year, month, 15), { month: 'long', year: 'numeric' });
+
+            document.getElementById('cal-month-year').textContent = monthName;
+            document.getElementById('cal-hijri-month-year').textContent = hijriMonthName;
+            document.getElementById('cal-header-subtitle').textContent = `Hari ini: ${getHijriString(new Date())}`;
+
+            const firstDay = new Date(year, month, 1).getDay();
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+            const todayStr = new Date().toISOString().split('T')[0];
+
+            const haidDates = new Set();
+            const ovulationDates = new Set();
+            const nifasDates = new Set();
+
+            appData.haidRecords.forEach(r => {
+                const s = new Date(r.start + 'T00:00:00');
+                const e = r.end ? new Date(r.end + 'T00:00:00') : new Date();
+                for (let d = new Date(s); d <= e; d.setDate(d.getDate() + 1)) {
+                    haidDates.add(d.toISOString().split('T')[0]);
+                }
+                const nextP = new Date(s);
+                nextP.setDate(nextP.getDate() + (r.cycleLength || 28));
+                const ovul = new Date(nextP);
+                ovul.setDate(ovul.getDate() - 14);
+                ovulationDates.add(ovul.toISOString().split('T')[0]);
+            });
+
+            appData.nifasRecords.forEach(r => {
+                const s = new Date(r.start + 'T00:00:00');
+                const e = r.end ? new Date(r.end + 'T00:00:00') : new Date();
+                for (let d = new Date(s); d <= e; d.setDate(d.getDate() + 1)) {
+                    nifasDates.add(d.toISOString().split('T')[0]);
+                }
+            });
+
+            const grid = document.getElementById('cal-days-grid');
+            grid.innerHTML = '';
+
+            for (let i = 0; i < firstDay; i++) {
+                grid.innerHTML += `<div class="h-12"></div>`;
+            }
+
+            for (let day = 1; day <= daysInMonth; day++) {
+                const dateObj = new Date(year, month, day);
+                const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                const hijriDay = getHijriDayOnly(dateObj);
+
+                let bgClass = 'bg-slate-50 text-slate-700';
+                let hijriTextClass = 'text-slate-400';
+
+                if (haidDates.has(dateStr)) {
+                    bgClass = 'bg-rose-500 text-white font-bold shadow-sm';
+                    hijriTextClass = 'text-rose-100';
+                } else if (nifasDates.has(dateStr)) {
+                    bgClass = 'bg-amber-500 text-white font-bold shadow-sm';
+                    hijriTextClass = 'text-amber-100';
+                } else if (ovulationDates.has(dateStr)) {
+                    bgClass = 'bg-purple-500 text-white font-bold shadow-sm';
+                    hijriTextClass = 'text-purple-100';
+                }
+
+                const todayRing = (dateStr === todayStr) ? 'ring-2 ring-rose-600 ring-offset-1' : '';
+
+                grid.innerHTML += `
+                    <div class="h-12 rounded-xl ${bgClass} ${todayRing} flex flex-col items-center justify-center p-1 transition">
+                        <span class="text-xs leading-none">${day}</span>
+                        <span class="text-[9px] ${hijriTextClass} mt-1 leading-none font-arabic">${hijriDay}</span>
+                    </div>
+                `;
+            }
+        }
+
+        // Pendataan Diri / Profil
+        function calculateAge(dobStr) {
+            if (!dobStr) return null;
+            const dob = new Date(dobStr + 'T00:00:00');
+            if (isNaN(dob.getTime())) return null;
+            const today = new Date();
+            let age = today.getFullYear() - dob.getFullYear();
+            const m = today.getMonth() - dob.getMonth();
+            if (m < 0 || (m === 0 && today.getDate() < dob.getDate())) {
+                age--;
+            }
+            return age >= 0 ? age : 0;
+        }
+
+        function calculateBMI(heightCm, weightKg) {
+            const h = parseFloat(heightCm);
+            const w = parseFloat(weightKg);
+            if (!h || !w || h <= 0 || w <= 0) return null;
+            const bmi = w / Math.pow(h / 100, 2);
+            let category = 'Normal';
+            if (bmi < 18.5) category = 'Kurus';
+            else if (bmi >= 25 && bmi < 30) category = 'Berlebih';
+            else if (bmi >= 30) category = 'Obesitas';
+            return { value: bmi.toFixed(1), category };
+        }
+
+        function previewCalculatedAge() {
+            const dob = document.getElementById('prof-dob').value;
+            const age = calculateAge(dob);
+            document.getElementById('prof-age-display').value = age !== null ? `${age} Tahun` : '';
+        }
+
+        function previewBMI() {
+            const h = document.getElementById('prof-height').value;
+            const w = document.getElementById('prof-weight').value;
+            const res = calculateBMI(h, w);
+            const box = document.getElementById('prof-bmi-box');
+            if (res) {
+                box.classList.remove('hidden');
+                document.getElementById('prof-bmi-value').textContent = `${res.value} (${res.category})`;
+            } else {
+                box.classList.add('hidden');
+            }
+        }
+
+        function openProfileModal() {
+            const p = appData.profile || {};
+            document.getElementById('prof-name').value = p.name || '';
+            document.getElementById('prof-dob').value = p.dob || '';
+            document.getElementById('prof-height').value = p.height || '';
+            document.getElementById('prof-weight').value = p.weight || '';
+            document.getElementById('prof-blood').value = p.bloodType || '';
+            document.getElementById('prof-marital').value = p.maritalStatus || 'Belum Menikah';
+            document.getElementById('prof-avg-period').value = p.avgPeriodDays || 7;
+            document.getElementById('prof-avg-cycle').value = p.avgCycleDays || 28;
+            document.getElementById('prof-medical-notes').value = p.medicalNotes || '';
+            previewCalculatedAge();
+            previewBMI();
+            document.getElementById('profile-modal').classList.remove('hidden');
+        }
+
+        function closeProfileModal() {
+            document.getElementById('profile-modal').classList.add('hidden');
+        }
+
+        function saveProfileData() {
+            const name = document.getElementById('prof-name').value.trim();
+            if (!name) {
+                showToast('Harap isi nama terlebih dahulu');
+                return;
+            }
+            appData.profile = {
+                name,
+                dob: document.getElementById('prof-dob').value,
+                height: document.getElementById('prof-height').value,
+                weight: document.getElementById('prof-weight').value,
+                bloodType: document.getElementById('prof-blood').value,
+                maritalStatus: document.getElementById('prof-marital').value,
+                avgPeriodDays: parseInt(document.getElementById('prof-avg-period').value, 10) || 7,
+                avgCycleDays: parseInt(document.getElementById('prof-avg-cycle').value, 10) || 28,
+                medicalNotes: document.getElementById('prof-medical-notes').value.trim()
+            };
+            document.getElementById('input-cycle-length').value = appData.profile.avgCycleDays;
+            saveData();
+            closeProfileModal();
+            showToast('Data diri disimpan di Sakinah Siklus');
+        }
+
+        function renderProfileSummary() {
+            const p = appData.profile || {};
+            const greetingLine1El = document.getElementById('header-greeting-line1');
+            const greetingLine2El = document.getElementById('header-greeting-line2');
+            const metaEl = document.getElementById('header-profile-meta');
+            const nameEl = document.getElementById('dash-profile-name');
+            const sumEl = document.getElementById('dash-profile-summary');
+
+            if (p.name) {
+                greetingLine1El.textContent = `Assalamu'alaikum`;
+                greetingLine2El.textContent = `Ukhti ${p.name}`;
+                nameEl.textContent = p.name;
+
+                const parts = [];
+                const age = calculateAge(p.dob);
+                if (age !== null) parts.push(`${age} Thn`);
+                if (p.height && p.weight) {
+                    const bmi = calculateBMI(p.height, p.weight);
+                    if (bmi) parts.push(`${p.height}cm / ${p.weight}kg (IMT ${bmi.value})`);
+                } else if (p.height) {
+                    parts.push(`TB ${p.height}cm`);
+                } else if (p.weight) {
+                    parts.push(`BB ${p.weight}kg`);
+                }
+                if (p.bloodType) parts.push(`Gol. ${p.bloodType}`);
+
+                sumEl.textContent = parts.length > 0 ? parts.join(' • ') : `Siklus ${p.avgCycleDays || 28} hari • Lama haid ${p.avgPeriodDays || 7} hari`;
+                metaEl.textContent = `Kebiasaan haid ${p.avgPeriodDays || 7} hari • Siklus ${p.avgCycleDays || 28} hari`;
+            } else {
+                greetingLine1El.textContent = `Assalamu'alaikum`;
+                greetingLine2El.textContent = `Ukhti`;
+                nameEl.textContent = 'Lengkapi Data Diri';
+                sumEl.textContent = 'Ketuk untuk mengisi usia, TB/BB & data penunjang';
+                metaEl.textContent = 'Siklus Tenang & Panduan Fikih';
+            }
+        }
+
+        // Markup SVG motif resmi Sakinah Siklus (kalender berbingkai lingkaran hijau-sage, bulan sabit coral & ranting daun)
+        function getSakinahIconSvgMarkup(size = 512) {
+            return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 512 512" fill="none">
+                <defs>
+                    <linearGradient id="ssCardBg" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#f5b3ae"/>
+                        <stop offset="52%" stop-color="#fbe3db"/>
+                        <stop offset="100%" stop-color="#fdf8f3"/>
+                    </linearGradient>
+                </defs>
+                <rect width="512" height="512" rx="116" fill="url(#ssCardBg)"/>
+                <path d="M294 84C192 64 96 132 78 234C62 324 114 410 198 438" stroke="#0d4a46" stroke-width="24" stroke-linecap="round"/>
+                <path d="M198 438C284 466 378 426 418 344C440 298 442 246 424 198" stroke="#85a67e" stroke-width="22" stroke-linecap="round"/>
+                <path d="M364 64C334 72 318 104 328 134C338 164 370 180 400 170C408 167 415 162 421 156C396 160 372 144 364 118C357 96 365 73 382 60C376 61 370 62 364 64Z" fill="#ef6f5b"/>
+                <rect x="148" y="156" width="212" height="202" rx="34" fill="#fdfaf6" stroke="#0d4a46" stroke-width="18"/>
+                <path d="M148 190C148 171 163 156 182 156H326C345 156 360 171 360 190V216H148V190Z" fill="#0d4a46"/>
+                <rect x="196" y="132" width="22" height="44" rx="11" fill="#0d4a46"/>
+                <rect x="290" y="132" width="22" height="44" rx="11" fill="#0d4a46"/>
+                <rect x="184" y="242" width="32" height="26" rx="7" fill="#aec4a8"/>
+                <rect x="238" y="242" width="32" height="26" rx="7" fill="#aec4a8"/>
+                <rect x="292" y="242" width="32" height="26" rx="7" fill="#aec4a8"/>
+                <rect x="184" y="280" width="32" height="26" rx="7" fill="#aec4a8"/>
+                <rect x="238" y="280" width="32" height="26" rx="7" fill="#aec4a8"/>
+                <rect x="292" y="280" width="32" height="26" rx="7" fill="#ef6f5b"/>
+                <rect x="184" y="318" width="32" height="26" rx="7" fill="#aec4a8"/>
+                <rect x="238" y="318" width="32" height="26" rx="7" fill="#aec4a8"/>
+                <path d="M332 434C368 408 398 374 418 334" stroke="#7c9e75" stroke-width="11" stroke-linecap="round"/>
+                <path d="M366 406C396 394 424 402 434 424C406 436 378 428 366 406Z" fill="#84a57d"/>
+                <path d="M388 378C366 356 368 326 386 308C406 328 406 358 388 378Z" fill="#84a57d"/>
+                <path d="M402 362C426 344 452 346 464 364C444 382 418 380 402 362Z" fill="#84a57d"/>
+                <path d="M416 336C412 310 426 286 446 276C456 298 444 324 416 336Z" fill="#ef6f5b"/>
+            </svg>`;
+        }
+
+        // Membuat ikon PNG tajam dari SVG motif Sakinah Siklus untuk PWA Manifest & Apple Touch Icon (192x192 & 512x512)
+        function renderLogoPngDataUrl(size) {
+            try {
+                const svgMarkup = getSakinahIconSvgMarkup(size);
+                const canvas = document.createElement('canvas');
+                canvas.width = size;
+                canvas.height = size;
+                const ctx = canvas.getContext('2d');
+                const img = new Image();
+                const svgBlob = new Blob([svgMarkup], { type: 'image/svg+xml;charset=utf-8' });
+                const url = URL.createObjectURL(svgBlob);
+                img.onload = function() {
+                    ctx.clearRect(0, 0, size, size);
+                    ctx.drawImage(img, 0, 0, size, size);
+                    const pngDataUrl = canvas.toDataURL('image/png');
+                    URL.revokeObjectURL(url);
+                    updateManifestIcons(pngDataUrl, size);
+                };
+                img.src = url;
+            } catch (e) {
+                // Tetap gunakan fallback ikon jika canvas tidak tersedia
+            }
+        }
+
+        let generatedIcons = [];
+        function updateManifestIcons(pngUrl, size) {
+            generatedIcons = generatedIcons.filter(i => i.sizes !== `${size}x${size}`);
+            generatedIcons.push({
+                src: pngUrl,
+                sizes: `${size}x${size}`,
+                type: 'image/png',
+                purpose: 'any maskable'
+            });
+            const manifest = {
+                name: 'Sakinah Siklus',
+                short_name: 'Sakinah Siklus',
+                description: 'Aplikasi pencatatan haid, ovulasi, nifas, qadha shalat & shaum Ramadhan, HPHT, kalender Masehi-Hijriah, dan panduan fikih wanita.',
+                start_url: '.',
+                display: 'standalone',
+                background_color: '#fff1f2',
+                theme_color: '#e11d48',
+                icons: [
+                    {
+                        src: 'icon-sakinah-siklus.jpg',
+                        sizes: '512x512',
+                        type: 'image/jpeg',
+                        purpose: 'any'
+                    },
+                    ...generatedIcons
+                ]
+            };
+            const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+            document.getElementById('pwa-manifest').href = URL.createObjectURL(manifestBlob);
+        }
+
+        function setupPWA() {
+            const svgIcon = getSakinahIconSvgMarkup(512);
+            const fallbackIconDataUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgIcon);
+
+            // Cek apakah file lokal icon-sakinah-siklus.jpg tersedia; jika belum ada di folder, pakai SVG/PNG fallback otomatis
+            const probeImg = new Image();
+            probeImg.onerror = function() {
+                document.getElementById('pwa-icon').href = fallbackIconDataUrl;
+                document.getElementById('apple-touch-icon').href = fallbackIconDataUrl;
+            };
+            probeImg.src = 'icon-sakinah-siklus.jpg';
+
+            const initialManifest = {
+                name: 'Sakinah Siklus',
+                short_name: 'Sakinah Siklus',
+                description: 'Aplikasi pencatatan haid, ovulasi, nifas, qadha shalat & shaum Ramadhan, HPHT, kalender Masehi-Hijriah, dan panduan fikih wanita.',
+                start_url: '.',
+                display: 'standalone',
+                background_color: '#fff1f2',
+                theme_color: '#e11d48',
+                icons: [
+                    {
+                        src: 'icon-sakinah-siklus.jpg',
+                        sizes: '512x512',
+                        type: 'image/jpeg',
+                        purpose: 'any'
+                    },
+                    {
+                        src: fallbackIconDataUrl,
+                        sizes: '512x512',
+                        type: 'image/svg+xml',
+                        purpose: 'any maskable'
+                    }
+                ]
+            };
+            const manifestBlob = new Blob([JSON.stringify(initialManifest)], { type: 'application/json' });
+            document.getElementById('pwa-manifest').href = URL.createObjectURL(manifestBlob);
+
+            renderLogoPngDataUrl(192);
+            renderLogoPngDataUrl(512);
+        }
+
+        // Ekspor backup JSON
+        function exportBackupData() {
+            const payload = {
+                ...appData,
+                appName: 'Sakinah Siklus',
+                exportedAt: new Date().toISOString()
+            };
+            const dataStr = JSON.stringify(payload, null, 2);
+            const blob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            const dateTag = new Date().toISOString().split('T')[0];
+            a.href = url;
+            a.download = `sakinah-siklus-backup-${dateTag}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('File cadangan Sakinah Siklus diunduh');
+        }
+
+        // Impor backup JSON
+        function importBackupData(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    if (parsed && typeof parsed === 'object') {
+                        appData = {
+                            ...JSON.parse(JSON.stringify(defaultAppData)),
+                            ...parsed,
+                            appName: 'Sakinah Siklus',
+                            profile: {
+                                ...JSON.parse(JSON.stringify(defaultAppData.profile)),
+                                ...(parsed.profile || {})
+                            },
+                            haidRecords: Array.isArray(parsed.haidRecords) ? parsed.haidRecords : [],
+                            nifasRecords: Array.isArray(parsed.nifasRecords) ? parsed.nifasRecords : [],
+                            fastingDebt: Number.isFinite(Number(parsed.fastingDebt)) ? Math.max(0, parseInt(parsed.fastingDebt, 10)) : 0,
+                            missedPrayers: Array.isArray(parsed.missedPrayers) ? parsed.missedPrayers : [],
+                            hpht: {
+                                date: parsed.hpht && parsed.hpht.date ? parsed.hpht.date : '',
+                                active: Boolean(parsed.hpht && parsed.hpht.active)
+                            }
+                        };
+                        saveData();
+                        showToast('Data Sakinah Siklus berhasil dipulihkan');
+                    } else {
+                        showToast('Format file cadangan tidak valid');
+                    }
+                } catch (err) {
+                    showToast('Gagal membaca file cadangan');
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = '';
+        }
+
+        // Jalankan inisialisasi saat halaman dimuat
+        window.addEventListener('DOMContentLoaded', () => {
+            appData = loadInitialData();
+            setupPWA();
+            initHeaderDates();
+            updateStorageStatusUI();
+            renderDashboard();
+            document.getElementById('input-haid-start').value = new Date().toISOString().split('T')[0];
+            if (appData.profile && appData.profile.avgCycleDays) {
+                document.getElementById('input-cycle-length').value = appData.profile.avgCycleDays;
+            }
+            if (!appData.profile || !appData.profile.name) {
+                openProfileModal();
+            }
+        });
+    </script>
+</body>
+</html>

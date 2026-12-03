@@ -1741,6 +1741,154 @@
             renderWellnessCard();
 
             document.getElementById('dash-fasting-count').textContent = appData.fastingDebt;
+            document.getElementById('fasting-counter').textContent = appData.fastingDebt;
+            document.getElementById('dash-prayer-count').textContent = appData.missedPrayers.length;
+            renderMissedPrayers();
+
+            const latestNifas = appData.nifasRecords[0];
+            const latestHaid = appData.haidRecords[0];
+
+            const badgeEl = document.getElementById('cycle-badge');
+            const dayCountEl = document.getElementById('status-day-count');
+            const titleEl = document.getElementById('status-title');
+            const descEl = document.getElementById('status-desc');
+            const ovulEl = document.getElementById('est-ovulation');
+            const nextPeriodEl = document.getElementById('est-next-period');
+
+            const calc = computeCalculatedCycleAverage();
+            const defaultCycle = (calc && calc.average) || (appData.profile && appData.profile.avgCycleDays) || 28;
+
+            if (latestNifas && !latestNifas.end) {
+                const startD = new Date(latestNifas.start + 'T00:00:00');
+                const diffDays = Math.floor((today - startD) / (1000 * 60 * 60 * 24)) + 1;
+                badgeEl.textContent = 'Masa Nifas';
+                badgeEl.className = 'text-xs font-semibold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 border border-amber-200';
+                dayCountEl.textContent = diffDays > 0 ? diffDays : 1;
+                titleEl.textContent = `Nifas Hari Ke-${diffDays > 0 ? diffDays : 1}`;
+                descEl.textContent = `Batas maksimal 40 hari jatuh pada ${formatShortMasehi(latestNifas.max40Date)}. Jika darah berhenti sebelum itu, segera mandi wajib.`;
+                ovulEl.textContent = 'Masa Nifas';
+                nextPeriodEl.textContent = '-';
+            } else if (latestHaid) {
+                const startD = new Date(latestHaid.start + 'T00:00:00');
+                const cycleLen = (calc && calc.average) ? calc.average : (latestHaid.cycleLength || defaultCycle);
+
+                const nextPeriodD = new Date(startD);
+                nextPeriodD.setDate(nextPeriodD.getDate() + cycleLen);
+
+                const ovulationD = new Date(nextPeriodD);
+                ovulationD.setDate(ovulationD.getDate() - 14);
+
+                ovulEl.textContent = formatShortMasehi(formatDateToIso(ovulationD));
+                nextPeriodEl.textContent = formatShortMasehi(formatDateToIso(nextPeriodD));
+
+                if (!latestHaid.end) {
+                    const diffDays = Math.floor((today - startD) / (1000 * 60 * 60 * 24)) + 1;
+                    badgeEl.textContent = 'Sedang Haid';
+                    badgeEl.className = 'text-xs font-semibold px-2.5 py-1 rounded-full bg-rose-100 text-rose-700 border border-rose-200';
+                    dayCountEl.textContent = diffDays > 0 ? diffDays : 1;
+                    titleEl.textContent = `Haid Hari Ke-${diffDays > 0 ? diffDays : 1}`;
+                    descEl.textContent = 'Perbanyak dzikir, istighfar, dan sedekah. Jangan lupa catat tanggal suci ketika darah berhenti.';
+                } else {
+                    const endD = new Date(latestHaid.end + 'T00:00:00');
+                    const cleanDays = Math.floor((today - endD) / (1000 * 60 * 60 * 24)) + 1;
+                    badgeEl.textContent = 'Masa Suci';
+                    badgeEl.className = 'text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-600 border border-emerald-200';
+                    dayCountEl.textContent = cleanDays > 0 ? cleanDays : 1;
+                    titleEl.textContent = `Masa Suci (Hari Ke-${cleanDays > 0 ? cleanDays : 1})`;
+                    descEl.textContent = `Haid terakhir selesai pada ${formatShortMasehi(latestHaid.end)}.`;
+                }
+            } else {
+                badgeEl.textContent = 'Masa Suci';
+                badgeEl.className = 'text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-600 border border-emerald-200';
+                dayCountEl.textContent = '-';
+                titleEl.textContent = 'Belum Ada Data Aktif';
+                descEl.textContent = 'Silakan catat awal haid atau nifas Anda pada menu Catat atau Kalender untuk memantau siklus & hukum ibadah.';
+                ovulEl.textContent = '-';
+                nextPeriodEl.textContent = '-';
+            }
+
+            // Render kartu HPHT kehamilan
+            const hphtCard = document.getElementById('dash-hpht-card');
+            if (appData.hpht && appData.hpht.active && appData.hpht.date) {
+                hphtCard.classList.remove('hidden');
+                const hphtD = new Date(appData.hpht.date + 'T00:00:00');
+                const diffTime = today - hphtD;
+                const totalDays = Math.max(0, Math.floor(diffTime / (1000 * 60 * 60 * 24)));
+                const weeks = Math.floor(totalDays / 7);
+                const days = totalDays % 7;
+
+                const hplD = new Date(hphtD);
+                hplD.setDate(hplD.getDate() + 280);
+
+                document.getElementById('dash-hpht-date').textContent = formatShortMasehi(appData.hpht.date);
+                document.getElementById('dash-gestational-age').textContent = `${weeks} Minggu ${days} Hari`;
+                document.getElementById('dash-hpl').textContent = formatShortMasehi(formatDateToIso(hplD));
+
+                document.getElementById('input-hpht-date').value = appData.hpht.date;
+                document.getElementById('input-hpht-active').checked = appData.hpht.active;
+            } else {
+                hphtCard.classList.add('hidden');
+            }
+
+            // Render riwayat gabungan
+            const historyContainer = document.getElementById('history-list');
+            const allHistory = [
+                ...(appData.haidRecords || []).map(r => ({ ...r, kind: 'Haid' })),
+                ...(appData.nifasRecords || []).map(r => ({ ...r, kind: 'Nifas' }))
+            ].sort((a, b) => new Date(b.start) - new Date(a.start)).slice(0, 5);
+
+            if (allHistory.length === 0) {
+                historyContainer.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">Belum ada riwayat siklus tercatat.</p>`;
+            } else {
+                historyContainer.innerHTML = allHistory.map(item => {
+                    const isHaid = item.kind === 'Haid';
+                    const durationText = item.end
+                        ? `${Math.floor((new Date(item.end + 'T00:00:00') - new Date(item.start + 'T00:00:00')) / 86400000) + 1} Hari`
+                        : 'Berlangsung';
+                    return `
+                        <div class="flex items-center justify-between p-3 rounded-2xl bg-slate-50 border border-slate-100">
+                            <div class="flex items-center gap-3">
+                                <div class="w-9 h-9 rounded-xl ${isHaid ? 'bg-rose-100 text-rose-600' : 'bg-amber-100 text-amber-700'} flex items-center justify-center font-bold text-xs">
+                                    ${isHaid ? 'H' : 'N'}
+                                </div>
+                                <div>
+                                    <p class="text-xs font-bold text-slate-800">${item.kind}: ${formatShortMasehi(item.start)}</p>
+                                    <p class="text-[11px] text-slate-500">Selesai: ${item.end ? formatShortMasehi(item.end) : 'Belum selesai'}</p>
+                                </div>
+                            </div>
+                            <span class="text-[11px] font-bold px-2.5 py-1 rounded-lg ${item.end ? 'bg-white text-slate-600 border border-slate-200' : 'bg-rose-500 text-white'}">
+                                ${durationText}
+                            </span>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            if (typeof lucide !== 'undefined' && lucide.createIcons) {
+                lucide.createIcons();
+            }
+        }
+
+        // Filter artikel fikih
+        function filterFiqh(category, clickedEl) {
+            document.querySelectorAll('.fiqh-filter').forEach(btn => {
+                btn.classList.remove('bg-rose-600', 'text-white', 'font-bold');
+                btn.classList.add('bg-white', 'text-slate-600', 'font-semibold', 'border', 'border-slate-200');
+            });
+            if (clickedEl) {
+                clickedEl.classList.add('bg-rose-600', 'text-white', 'font-bold');
+                clickedEl.classList.remove('bg-white', 'text-slate-600', 'font-semibold', 'border', 'border-slate-200');
+            }
+
+            document.querySelectorAll('.fiqh-card').forEach(card => {
+                if (category === 'all' || card.dataset.category === category) {
+                    card.classList.remove('hidden');
+                } else {
+                    card.classList.add('hidden');
+                }
+            });
+        }
+
         // Modal Kalender Masehi & Hijriah (dengan pencatatan langsung di kalender, tanda haid & siklus suci, serta koreksi Hijriah manual)
         function openCalendarModal() {
             currentCalDate = new Date();

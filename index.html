@@ -1355,6 +1355,55 @@
             };
         }
 
+        // Menghitung proyeksi siklus haid berikutnya dari catatan haid TERBARU (selalu memproyeksikan ke siklus berikutnya yang akan datang)
+        function computeUpcomingCyclePrediction() {
+            const validRecords = (appData.haidRecords || []).filter(r => r && r.start);
+            if (validRecords.length === 0) return null;
+
+            const sortedDesc = [...validRecords].sort((a, b) => new Date(b.start) - new Date(a.start));
+            const latestHaid = sortedDesc[0];
+            const startD = new Date(latestHaid.start + 'T00:00:00');
+            if (isNaN(startD.getTime())) return null;
+
+            const calc = computeCalculatedCycleAverage();
+            const defaultCycle = (calc && calc.average) || (appData.profile && appData.profile.avgCycleDays) || 28;
+            const cycleLen = Math.max(15, Math.min(60, (calc && calc.average) ? calc.average : (latestHaid.cycleLength || defaultCycle)));
+            const estPeriodLen = Math.max(1, Math.min(15, Number(appData.profile && appData.profile.avgPeriodDays) || 7));
+
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+
+            const nextPeriodStartD = new Date(startD);
+            nextPeriodStartD.setDate(nextPeriodStartD.getDate() + cycleLen);
+
+            // Jika tanggal perkiraan siklus berikutnya dari haid terakhir sudah terlewat dari hari ini,
+            // majukan per kelipatan panjang siklus agar selalu menunjukkan siklus berikutnya yang akan datang.
+            let safetyGuard = 0;
+            while (nextPeriodStartD < today && safetyGuard < 36) {
+                nextPeriodStartD.setDate(nextPeriodStartD.getDate() + cycleLen);
+                safetyGuard++;
+            }
+
+            const ovulationD = new Date(nextPeriodStartD);
+            ovulationD.setDate(ovulationD.getDate() - 14);
+
+            const predictedDates = [];
+            for (let k = 0; k < estPeriodLen; k++) {
+                const pDay = new Date(nextPeriodStartD);
+                pDay.setDate(pDay.getDate() + k);
+                predictedDates.push(formatDateToIso(pDay));
+            }
+
+            return {
+                latestHaid,
+                cycleLen,
+                estPeriodLen,
+                nextPeriodStartIso: formatDateToIso(nextPeriodStartD),
+                ovulationIso: formatDateToIso(ovulationD),
+                predictedDates
+            };
+        }
+
         function addReferenceHaidDate() {
             const start = document.getElementById('ref-haid-start').value;
             const end = document.getElementById('ref-haid-end').value;
@@ -1484,6 +1533,8 @@
                     notes
                 });
             }
+
+            appData.haidRecords.sort((a, b) => new Date(b.start) - new Date(a.start));
 
             const calc = computeCalculatedCycleAverage();
             if (calc) {
@@ -1746,7 +1797,8 @@
             renderMissedPrayers();
 
             const latestNifas = appData.nifasRecords[0];
-            const latestHaid = appData.haidRecords[0];
+            const prediction = computeUpcomingCyclePrediction();
+            const latestHaid = prediction ? prediction.latestHaid : null;
 
             const badgeEl = document.getElementById('cycle-badge');
             const dayCountEl = document.getElementById('status-day-count');
@@ -1754,9 +1806,6 @@
             const descEl = document.getElementById('status-desc');
             const ovulEl = document.getElementById('est-ovulation');
             const nextPeriodEl = document.getElementById('est-next-period');
-
-            const calc = computeCalculatedCycleAverage();
-            const defaultCycle = (calc && calc.average) || (appData.profile && appData.profile.avgCycleDays) || 28;
 
             if (latestNifas && !latestNifas.end) {
                 const startD = new Date(latestNifas.start + 'T00:00:00');
@@ -1768,18 +1817,11 @@
                 descEl.textContent = `Batas maksimal 40 hari jatuh pada ${formatShortMasehi(latestNifas.max40Date)}. Jika darah berhenti sebelum itu, segera mandi wajib.`;
                 ovulEl.textContent = 'Masa Nifas';
                 nextPeriodEl.textContent = '-';
-            } else if (latestHaid) {
+            } else if (latestHaid && prediction) {
                 const startD = new Date(latestHaid.start + 'T00:00:00');
-                const cycleLen = (calc && calc.average) ? calc.average : (latestHaid.cycleLength || defaultCycle);
 
-                const nextPeriodD = new Date(startD);
-                nextPeriodD.setDate(nextPeriodD.getDate() + cycleLen);
-
-                const ovulationD = new Date(nextPeriodD);
-                ovulationD.setDate(ovulationD.getDate() - 14);
-
-                ovulEl.textContent = formatShortMasehi(formatDateToIso(ovulationD));
-                nextPeriodEl.textContent = formatShortMasehi(formatDateToIso(nextPeriodD));
+                ovulEl.textContent = formatShortMasehi(prediction.ovulationIso);
+                nextPeriodEl.textContent = formatShortMasehi(prediction.nextPeriodStartIso);
 
                 if (!latestHaid.end) {
                     const diffDays = Math.floor((today - startD) / (1000 * 60 * 60 * 24)) + 1;
@@ -2050,12 +2092,7 @@
             const ovulationDates = new Set();
             const nifasDates = new Set();
 
-            const calc = computeCalculatedCycleAverage();
-            const estPeriodLen = Math.max(1, Math.min(15, Number(appData.profile && appData.profile.avgPeriodDays) || 7));
-
-            const sortedHaid = [...(appData.haidRecords || [])].sort((a, b) => new Date(a.start) - new Date(b.start));
-
-            sortedHaid.forEach(r => {
+            (appData.haidRecords || []).forEach(r => {
                 if (!r || !r.start) return;
                 const s = new Date(r.start + 'T00:00:00');
                 if (isNaN(s.getTime())) return;
@@ -2066,21 +2103,14 @@
                 for (let d = new Date(s); d <= e; d.setDate(d.getDate() + 1)) {
                     haidDates.add(formatDateToIso(d));
                 }
-
-                const cycleLen = (calc && calc.average) ? calc.average : (r.cycleLength || (appData.profile && appData.profile.avgCycleDays) || 28);
-                const nextP = new Date(s);
-                nextP.setDate(nextP.getDate() + cycleLen);
-
-                for (let k = 0; k < estPeriodLen; k++) {
-                    const pDay = new Date(nextP);
-                    pDay.setDate(pDay.getDate() + k);
-                    nextPeriodDates.add(formatDateToIso(pDay));
-                }
-
-                const ovul = new Date(nextP);
-                ovul.setDate(ovul.getDate() - 14);
-                ovulationDates.add(formatDateToIso(ovul));
             });
+
+            // Perkiraan Haid Berikutnya & Ovulasi dihitung hanya dari siklus haid TERBARU menuju siklus berikutnya yang akan datang
+            const prediction = computeUpcomingCyclePrediction();
+            if (prediction) {
+                prediction.predictedDates.forEach(dStr => nextPeriodDates.add(dStr));
+                ovulationDates.add(prediction.ovulationIso);
+            }
 
             (appData.nifasRecords || []).forEach(r => {
                 if (!r || !r.start) return;
@@ -2096,8 +2126,9 @@
 
             const nextPeriodBannerDateEl = document.getElementById('cal-next-period-date');
             if (nextPeriodBannerDateEl) {
-                const sortedNext = Array.from(nextPeriodDates).sort();
-                nextPeriodBannerDateEl.textContent = sortedNext.length > 0 ? formatShortMasehi(sortedNext[0]) : 'Belum ada data';
+                nextPeriodBannerDateEl.textContent = prediction
+                    ? formatShortMasehi(prediction.nextPeriodStartIso)
+                    : 'Belum ada data';
             }
 
             const grid = document.getElementById('cal-days-grid');

@@ -8,7 +8,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Sakinah Siklus">
-    <meta name="description" content="Sakinah Siklus: Aplikasi pencatatan haid, ovulasi, nifas, qadha shalat & shaum Ramadhan, HPHT kehamilan, kalender Masehi-Hijriah, pengingat minum & bergerak, serta panduan fikih wanita.">
+    <meta name="description" content="Sakinah Siklus: Aplikasi pencatatan haid, ovulasi, nifas, qadha shalat & shaum Ramadhan, HPHT kehamilan, kalender Masehi-Hijriah, serta panduan fikih wanita.">
     <meta property="og:title" content="Sakinah Siklus - Pencatatan Haid & Fikih Wanita">
     <meta property="og:description" content="Catatan siklus haid, nifas, perkiraan ovulasi, qadha ibadah, HPHT, kalender Masehi-Hijriah, serta tinjauan dalil syariah dan penjelasan ulama.">
     <meta property="og:image" content="logo-sakinah-siklus.jpg">
@@ -32,8 +32,8 @@
                 extend: {
                     fontFamily: {
                         sans: ['Plus Jakarta Sans', 'sans-serif'],
-                        arabic: ['Amiri', 'serif'],
-                        naskh: ['"Noto Naskh Arabic"', 'Amiri', 'serif'],
+                        arabic: ['"Uthmani Naskh"', '"Noto Naskh Arabic"', 'Amiri', 'serif'],
+                        naskh: ['"Uthmani Naskh"', '"Noto Naskh Arabic"', 'Amiri', 'serif'],
                     },
                     colors: {
                         rose: {
@@ -221,6 +221,39 @@
                             <p id="est-next-period" class="text-xs font-bold text-slate-800">-</p>
                         </div>
                     </div>
+
+                    <!-- Input Cepat Tanggal Haid & Suci + Penyesuaian Siklus Otomatis -->
+                    <div class="mt-4 pt-4 border-t border-slate-100 space-y-3">
+                        <div class="flex items-center justify-between gap-2">
+                            <div>
+                                <h3 class="text-xs font-extrabold text-slate-800 flex items-center gap-1.5">
+                                    <i data-lucide="calendar-plus" class="w-3.5 h-3.5 text-rose-600"></i> Input Cepat Haid & Suci
+                                </h3>
+                                <p class="text-[10px] text-slate-500">Perhitungan siklus & ovulasi langsung menyesuaikan otomatis.</p>
+                            </div>
+                            <span id="home-cycle-summary-pill" class="text-[10px] font-bold px-2.5 py-1 rounded-full bg-rose-50 text-rose-700 border border-rose-200 shrink-0">Siklus 28 hr • Haid 7 hr</span>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="block text-[10px] font-semibold text-slate-600 mb-1">Tanggal Awal Haid</label>
+                                <input type="date" id="quick-haid-start" class="w-full p-2.5 rounded-xl border border-slate-200 bg-rose-50/30 text-xs focus:outline-none focus:border-rose-500">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-semibold text-slate-600 mb-1">Tanggal Suci (Selesai)</label>
+                                <input type="date" id="quick-haid-end" class="w-full p-2.5 rounded-xl border border-slate-200 bg-emerald-50/30 text-xs focus:outline-none focus:border-emerald-500">
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-2">
+                            <button type="button" onclick="saveQuickHaidSuci()" class="flex-1 py-2.5 px-3 rounded-xl bg-rose-600 hover:bg-rose-700 active:scale-[0.99] text-white font-bold text-xs shadow-sm transition">
+                                Simpan & Sesuaikan Siklus
+                            </button>
+                            <button type="button" onclick="markTodayAsSuci()" class="py-2.5 px-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold text-xs shrink-0 transition" title="Tetapkan tanggal suci pada haid aktif">
+                                Suci Hari Ini
+                            </button>
+                        </div>
+                    </div>
                 </div>
 
                 <!-- Pengingat Berkala & Hitungan Mundur Menuju Ramadhan -->
@@ -238,64 +271,6 @@
                     </div>
                     <div id="ramadhan-periodic-banner" class="bg-white/90 border border-amber-200/70 rounded-2xl p-3 text-xs text-slate-700 leading-relaxed">
                         Memuat pengingat persiapan qadha shaum...
-                    </div>
-                </div>
-
-                <!-- Fitur Pengingat Minum & Bergerak -->
-                <div class="bg-white rounded-3xl p-5 shadow-sm border border-rose-100 space-y-3.5">
-                    <div class="flex items-center justify-between gap-2">
-                        <div>
-                            <h3 class="text-sm font-bold text-slate-800 flex items-center gap-2">
-                                <i data-lucide="droplets" class="w-4 h-4 text-sky-500"></i> Pengingat Minum & Bergerak
-                            </h3>
-                            <p id="wellness-reminder-banner" class="text-[11px] text-sky-700 font-medium mt-0.5">Jaga hidrasi & peregangan ringan sepanjang hari.</p>
-                        </div>
-                        <select id="wellness-interval-select" onchange="updateWellnessInterval(this.value)" class="text-[11px] font-bold bg-sky-50 text-sky-800 border border-sky-200 rounded-xl px-2 py-1.5 focus:outline-none">
-                            <option value="30">Tiap 30 mnt</option>
-                            <option value="45">Tiap 45 mnt</option>
-                            <option value="60" selected>Tiap 60 mnt</option>
-                            <option value="90">Tiap 90 mnt</option>
-                        </select>
-                    </div>
-
-                    <div class="grid grid-cols-2 gap-3">
-                        <!-- Kartu Minum Air Putih -->
-                        <div class="p-3.5 rounded-2xl bg-sky-50/70 border border-sky-100 flex flex-col justify-between gap-2.5">
-                            <div>
-                                <div class="flex items-center justify-between">
-                                    <span class="text-[11px] font-bold text-sky-900">Minum Air</span>
-                                    <i data-lucide="glass-water" class="w-4 h-4 text-sky-500"></i>
-                                </div>
-                                <p class="text-lg font-extrabold text-sky-700 mt-1">
-                                    <span id="wellness-water-count">0</span>
-                                    <span class="text-xs font-semibold text-sky-600">/ <span id="wellness-water-target">8</span> Gelas</span>
-                                </p>
-                                <p id="wellness-last-hydrate" class="text-[10px] text-slate-500 mt-0.5">Belum tercatat hari ini</p>
-                            </div>
-                            <div class="flex items-center gap-1.5">
-                                <button type="button" onclick="adjustWellness('water', -1)" class="w-8 h-8 rounded-xl bg-white hover:bg-sky-100 text-sky-800 border border-sky-200 font-bold text-xs active:scale-95 transition">-</button>
-                                <button type="button" onclick="adjustWellness('water', 1)" class="flex-1 py-1.5 px-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs active:scale-95 transition">+1 Gelas</button>
-                            </div>
-                        </div>
-
-                        <!-- Kartu Bergerak / Peregangan -->
-                        <div class="p-3.5 rounded-2xl bg-emerald-50/70 border border-emerald-100 flex flex-col justify-between gap-2.5">
-                            <div>
-                                <div class="flex items-center justify-between">
-                                    <span class="text-[11px] font-bold text-emerald-900">Bergerak</span>
-                                    <i data-lucide="footprints" class="w-4 h-4 text-emerald-500"></i>
-                                </div>
-                                <p class="text-lg font-extrabold text-emerald-700 mt-1">
-                                    <span id="wellness-move-count">0</span>
-                                    <span class="text-xs font-semibold text-emerald-600">/ <span id="wellness-move-target">4</span> Sesi</span>
-                                </p>
-                                <p id="wellness-last-move" class="text-[10px] text-slate-500 mt-0.5">Belum tercatat hari ini</p>
-                            </div>
-                            <div class="flex items-center gap-1.5">
-                                <button type="button" onclick="adjustWellness('move', -1)" class="w-8 h-8 rounded-xl bg-white hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold text-xs active:scale-95 transition">-</button>
-                                <button type="button" onclick="adjustWellness('move', 1)" class="flex-1 py-1.5 px-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs active:scale-95 transition">+1 Gerak</button>
-                            </div>
-                        </div>
                     </div>
                 </div>
 
@@ -723,7 +698,7 @@
                     <span class="text-[10px] uppercase tracking-widest bg-white/15 px-2.5 py-1 rounded-full text-emerald-100 font-semibold">Kumpulan Dzikir Shahih</span>
                     <h2 class="text-lg font-bold mt-2">Dzikir Harian Muslimah</h2>
                     <p class="text-xs text-emerald-100/90 mt-1 leading-relaxed">
-                        Dilengkapi teks Arab berharakat dengan font Naskh yang mudah dibaca, terjemahan bahasa Indonesia, serta keterangan riwayat.
+                        Dilengkapi teks Arab berharakat dengan font Uthmani Naskh yang mudah dibaca, terjemahan bahasa Indonesia, serta keterangan riwayat.
                     </p>
                 </div>
 
@@ -1013,17 +988,7 @@
             fastingDebt: 0,           // Jumlah hari shaum Ramadhan tertinggal
             missedPrayers: [],        // [{ id, name, date }]
             hpht: { date: '', active: false },
-            hijriOffsetDays: 0,       // Koreksi manual tanggal Hijriah (-3 s/d +3 hari)
-            wellness: {
-                date: '',
-                waterCount: 0,
-                waterTarget: 8,
-                moveCount: 0,
-                moveTarget: 4,
-                reminderIntervalMins: 60,
-                lastHydrateTime: '',
-                lastMoveTime: ''
-            }
+            hijriOffsetDays: 0        // Koreksi manual tanggal Hijriah (-3 s/d +3 hari)
         };
 
         function getTodayIsoDate() {
@@ -1052,20 +1017,6 @@
                 ? Math.max(-3, Math.min(3, Math.trunc(rawOffset)))
                 : 0;
 
-            const mergedWellness = {
-                ...base.wellness,
-                ...(parsed.wellness || {})
-            };
-
-            const todayIso = getTodayIsoDate();
-            if (mergedWellness.date && mergedWellness.date !== todayIso) {
-                mergedWellness.waterCount = 0;
-                mergedWellness.moveCount = 0;
-                mergedWellness.lastHydrateTime = '';
-                mergedWellness.lastMoveTime = '';
-            }
-            mergedWellness.date = todayIso;
-
             return {
                 ...base,
                 ...parsed,
@@ -1083,8 +1034,7 @@
                     date: parsed.hpht && parsed.hpht.date ? parsed.hpht.date : '',
                     active: Boolean(parsed.hpht && parsed.hpht.active)
                 },
-                hijriOffsetDays: safeOffset,
-                wellness: mergedWellness
+                hijriOffsetDays: safeOffset
             };
         }
 
@@ -1675,286 +1625,93 @@
                             tr: 'Mahasuci Allah dan segala puji bagi-Nya. (HR. Al-Bukhari dan Muslim)'
                         }
                     ]
-                },
-                {
-                    num: '16',
-                    title: 'Doa Ilmu, Rezeki & Amal',
-                    repeat: '1 kali',
-                    blocks: [
-                        {
-                            arab: 'اَللَّهُمَّ إِنِّي أَسْأَلُكَ عِلْمًا نَافِعًا وَرِزْقًا طَيِّبًا وَعَمَلًا مُتَقَبَّلًا.',
-                            tr: 'Ya Allah, sesungguhnya aku memohon kepada-Mu ilmu yang bermanfaat, rezeki yang baik, dan amal yang diterima. (HR. Ibnu Majah dan Ahmad)'
-                        }
-                    ]
-                }
-            ],
-            petang: [
-                {
-                    num: '1',
-                    title: 'Ta\'awudz & Ayat Kursi',
-                    repeat: '1 kali',
-                    blocks: [
-                        {
-                            arab: 'أَعُوذُ بِاللهِ مِنَ الشَّيْطَانِ الرَّجِيمِ',
-                            tr: 'Aku berlindung kepada Allah dari setan yang terkutuk. (QS. An-Nahl: 98)'
-                        },
-                        {
-                            arab: '﴿ٱللَّهُ لَآ إِلَٰهَ إِلَّا هُوَ ٱلۡحَيُّ ٱلۡقَيُّومُۚ لَا تَأۡخُذُهُۥ سِنَةٞ وَلَا نَوۡمٞۚ لَّهُۥ مَا فِي ٱلسَّمَٰوَٰتِ وَمَا فِي ٱلۡأَرۡضِۗ مَن ذَا ٱلَّذِي يَشۡفَعُ عِندَهُۥٓ إِلَّا بِإِذۡنِهِۦۚ يَعۡلَمُ مَا بَيۡنَ أَيۡدِيهِمۡ وَمَا خَلۡفَهُمۡۖ وَلَا يُحِيطُونَ بِشَيۡءٖ مِّنۡ عِلۡمِهِۦٓ إِلَّا بِمَا شَآءَۚ وَسِعَ كُرۡسِيُّهُ ٱلسَّمَٰوَٰتِ وَٱلۡأَرۡضَۖ وَلَا يَـُٔودُهُۥ حِفۡظُهُمَاۚ وَهُوَ ٱلۡعَلِيُّ ٱلۡعَظِيمُ٢٥٥﴾',
-                            tr: 'Allah, tidak ada sesembahan yang berhak diibadahi dengan benar selain Dia. Yang Mahahidup, Yang terus-menerus mengurus makhluk-Nya. Dia tidak mengantuk dan tidak tidur. Milik-Nya apa yang ada di langit dan apa yang ada di bumi. Tidak ada yang dapat memberi syafaat di sisi-Nya tanpa izin-Nya. Dia mengetahui apa yang ada di hadapan mereka dan apa yang ada di belakang mereka. Mereka tidak mengetahui sesuatu pun dari ilmu-Nya melainkan apa yang Dia kehendaki. Kursi-Nya meliputi langit dan bumi. Dia tidak merasa berat memelihara keduanya. Dia Mahatinggi lagi Mahaagung. (QS. Al-Baqarah: 255)'
-                        }
-                    ]
-                },
-                {
-                    num: '2',
-                    title: 'Membaca Surah Al-Ikhlas, Al-Falaq, dan An-Naas',
-                    repeat: 'Masing-masing 3 kali',
-                    blocks: [
-                        {
-                            bismillah: 'بِسْمِ اللهِ الرَّحْمَـٰنِ الرَّحِيمِ',
-                            arab: '﴿قُلۡ هُوَ ٱللَّهُ أَحَدٌ١ ٱللَّهُ ٱلصَّمَدُ٢ لَمۡ يَلِدۡ وَلَمۡ يُولَدۡ٣ وَلَمۡ يَكُن لَّهُۥ كُفُوًا أَحَدُۢ٤﴾',
-                            tr: 'Katakanlah, “Dialah Allah Yang Maha Esa. Allah tempat meminta segala sesuatu. Dia tidak beranak dan tidak pula diperanakkan. Dan tidak ada sesuatu yang setara dengan Dia.” (QS. Al-Ikhlas: 1–4)'
-                        },
-                        {
-                            bismillah: 'بِسْمِ اللهِ الرَّحْمَـٰنِ الرَّحِيمِ',
-                            arab: '﴿قُلۡ أَعُوذُ بِرَبِّ ٱلۡفَلَقِ١ مِن شَرِّ مَا خَلَقَ٢ وَمِن شَرِّ غَاسِقٍ إِذَا وَقَبَ٣ وَمِن شَرِّ ٱلنَّفَّٰثَٰتِ فِي ٱلۡعُقَدِ٤ وَمِن شَرِّ حَاسِدٍ إِذَا حَسَدَ٥﴾',
-                            tr: 'Katakanlah, “Aku berlindung kepada Tuhan yang menguasai subuh, dari kejahatan makhluk yang Dia ciptakan, dari kejahatan malam apabila telah gelap gulita, dari kejahatan perempuan-perempuan penyihir yang meniup pada buhul-buhul, dan dari kejahatan orang yang dengki apabila dia dengki.” (QS. Al-Falaq: 1–5)'
-                        },
-                        {
-                            bismillah: 'بِسْمِ اللهِ الرَّحْمَـٰنِ الرَّحِيمِ',
-                            arab: '﴿قُلۡ أَعُوذُ بِرَبِّ ٱلنَّاسِ١ مَلِكِ ٱلنَّاسِ٢ إِلَٰهِ ٱلنَّاسِ٣ مِن شَرِّ ٱلۡوَسۡوَاسِ ٱلۡخَنَّاسِ٤ ٱلَّذِي يُوَسۡوِسُ فِي صُدُورِ ٱلنَّاسِ٥ مِنَ ٱلۡجِنَّةِ وَٱلنَّاسِ٦﴾',
-                            tr: 'Katakanlah, “Aku berlindung kepada Tuhan manusia, Raja manusia, sembahan manusia, dari kejahatan bisikan setan yang bersembunyi, yang membisikkan kejahatan ke dalam dada manusia, dari golongan jin dan manusia.” (QS. An-Naas: 1–6)'
-                        }
-                    ]
-                },
-                {
-                    num: '3',
-                    title: 'Dzikir Petang (Amsainaa)',
-                    repeat: '1 kali',
-                    blocks: [
-                        {
-                            arab: 'أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلهِ، وَالْحَمْدُ لِلهِ، لَا إِلَهَ إِلَّا اللهُ وَحْدَهُ لَا شَرِيْكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ، وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيْرٌ، رَبِّ أَسْأَلُكَ خَيْرَ مَا فِي هَذِهِ اللَّيْلَةِ وَخَيْرَ مَا بَعْدَهَا، وَأَعُوذُ بِكَ مِنْ شَرِّ مَا فِي هَذِهِ اللَّيْلَةِ وَشَرِّ مَا بَعْدَهَا، رَبِّ أَعُوذُ بِكَ مِنَ الْكَسَلِ وَسُوءِ الْكِبَرِ، رَبِّ أَعُوذُ بِكَ مِنْ عَذَابٍ فِي النَّارِ وَعَذَابٍ فِي الْقَبْرِ.',
-                            tr: 'Kami memasuki waktu petang, dan pada petang ini seluruh kerajaan adalah milik Allah. Segala puji bagi Allah. Tidak ada sesembahan yang berhak diibadahi dengan benar selain Allah semata, tidak ada sekutu bagi-Nya. Milik-Nya segala kerajaan dan segala pujian. Dia Mahakuasa atas segala sesuatu. Wahai Rabbku, aku memohon kepada-Mu kebaikan yang ada pada malam ini dan kebaikan setelahnya. Aku berlindung kepada-Mu dari keburukan yang ada pada malam ini dan keburukan setelahnya. Wahai Rabbku, aku berlindung kepada-Mu dari kemalasan dan keburukan usia tua. Wahai Rabbku, aku berlindung kepada-Mu dari azab neraka dan azab kubur. (HR. Muslim)'
-                        }
-                    ]
-                },
-                {
-                    num: '4',
-                    title: 'Doa Memasuki Petang',
-                    repeat: '1 kali',
-                    blocks: [
-                        {
-                            arab: 'اَللَّهُمَّ بِكَ أَمْسَيْنَا، وَبِكَ أَصْبَحْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ، وَإِلَيْكَ الْمَصِيْرُ.',
-                            tr: 'Ya Allah, dengan pertolongan-Mu kami memasuki waktu petang, dengan pertolongan-Mu kami memasuki waktu pagi, dengan kehendak-Mu kami hidup, dengan kehendak-Mu kami mati, dan kepada-Mu tempat kembali. (HR. Abu Dawud dan At-Tirmidzi)'
-                        }
-                    ]
-                },
-                {
-                    num: '5',
-                    title: 'Fitrah Islam',
-                    repeat: '1 kali',
-                    blocks: [
-                        {
-                            arab: 'أَمْسَيْنَا عَلَى فِطْرَةِ الْإِسْلَامِ، وَعَلَى كَلِمَةِ الْإِخْلَاصِ، وَعَلَى دِيْنِ نَبِيِّنَا مُحَمَّدٍ ﷺ، وَعَلَى مِلَّةِ أَبِيْنَا إِبْرَاهِيْمَ حَنِيْفًا مُسْلِمًا، وَمَا كَانَ مِنَ الْمُشْرِكِيْنَ.',
-                            tr: 'Kami memasuki waktu petang di atas fitrah Islam, kalimat keikhlasan, agama Nabi kami Muhammad ﷺ, dan agama bapak kami Ibrahim yang lurus dan berserah diri kepada Allah. Beliau bukanlah termasuk orang-orang musyrik. (HR. Ahmad)'
-                        }
-                    ]
-                },
-                {
-                    num: '6',
-                    title: 'Sayyidul Istighfar',
-                    repeat: '1 kali',
-                    blocks: [
-                        {
-                            arab: 'اَللَّهُمَّ أَنْتَ رَبِّي، لَا إِلَهَ إِلَّا أَنْتَ خَلَقْتَنِي، وَأَنَا عَبْدُكَ، وَأَنَا عَلَى عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ، وَأَبُوءُ لَكَ بِذَنْبِي، فَاغْفِرْ لِي، فَإِنَّهُ لَا يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ.',
-                            tr: 'Ya Allah, Engkau adalah Rabbku. Tidak ada sesembahan yang berhak diibadahi dengan benar selain Engkau. Engkau telah menciptakanku dan aku adalah hamba-Mu. Aku berpegang teguh pada perjanjian dan janji-Mu semampuku. Aku berlindung kepada-Mu dari keburukan perbuatanku. Aku mengakui nikmat-Mu yang Engkau limpahkan kepadaku dan aku mengakui dosaku. Maka ampunilah aku, karena sesungguhnya tidak ada yang dapat mengampuni dosa selain Engkau. (HR. Al-Bukhari)'
-                        }
-                    ]
-                },
-                {
-                    num: '7',
-                    title: 'Doa Kesehatan Tubuh',
-                    repeat: 'Dibaca 3 kali',
-                    blocks: [
-                        {
-                            arab: 'اَللَّهُمَّ عَافِنِي فِي بَدَنِي، اَللَّهُمَّ عَافِنِي فِي سَمْعِي، اَللَّهُمَّ عَافِنِي فِي بَصَرِي، لَا إِلَهَ إِلَّا أَنْتَ، اَللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْكُفْرِ وَالْفَقْرِ، اَللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنْ عَذَابِ الْقَبْرِ، لَا إِلَهَ إِلَّا أَنْتَ.',
-                            tr: 'Ya Allah, berikanlah kesehatan pada tubuhku. Ya Allah, berikanlah kesehatan pada pendengaranku. Ya Allah, berikanlah kesehatan pada penglihatanku. Tidak ada sesembahan yang berhak diibadahi dengan benar selain Engkau. Ya Allah, sesungguhnya aku berlindung kepada-Mu dari kekufuran dan kefakiran. Ya Allah, sesungguhnya aku berlindung kepada-Mu dari azab kubur. Tidak ada sesembahan yang berhak diibadahi dengan benar selain Engkau. (HR. Abu Dawud dan Ahmad)'
-                        }
-                    ]
-                },
-                {
-                    num: '8',
-                    title: 'Doa Memohon Ampunan & Keselamatan',
-                    repeat: '1 kali',
-                    blocks: [
-                        {
-                            arab: 'اَللَّهُمَّ إِنِّيْ أَسْأَلُكَ الْعَفْوَ وَالْعَافِيَةَ فِي الدُّنْيَا وَالْآخِرَةِ، اَللَّهُمَّ إِنِّيْ أَسْأَلُكَ الْعَفْوَ وَالْعَافِيَةَ فِي دِيْنِيْ وَدُنْيَايَ وَأَهْلِيْ وَمَالِيْ، اَللَّهُمَّ اسْتُرْ عَوْرَاتِيْ وَآمِنْ رَوْعَاتِيْ، اَللَّهُمَّ احْفَظْنِيْ مِنْ بَيْنِ يَدَيَّ وَمِنْ خَلْفِيْ وَعَنْ يَمِيْنِيْ وَعَنْ شِمَالِيْ وَمِنْ فَوْقِيْ، وَأَعُوذُ بِعَظَمَتِكَ أَنْ أُغْتَالَ مِنْ تَحْتِيْ.',
-                            tr: 'Ya Allah, sesungguhnya aku memohon kepada-Mu ampunan dan keselamatan di dunia dan akhirat. Ya Allah, sesungguhnya aku memohon kepada-Mu ampunan dan keselamatan dalam agamaku, duniaku, keluargaku, dan hartaku. Ya Allah, tutupilah aurat dan kekuranganku, serta tenteramkanlah rasa takutku. Ya Allah, jagalah aku dari arah depan, belakang, kanan, kiri, dan atasku. Aku berlindung dengan keagungan-Mu agar tidak dicelakakan dari arah bawahku. (HR. Abu Dawud dan Ibnu Majah)'
-                        }
-                    ]
-                },
-                {
-                    num: '9',
-                    title: 'Doa Perlindungan dari Keburukan Diri & Setan',
-                    repeat: '1 kali',
-                    blocks: [
-                        {
-                            arab: 'اَللَّهُمَّ عَالِمَ الْغَيْبِ وَالشَّهَادَةِ، فَاطِرَ السَّمَاوَاتِ وَالْأَرْضِ، رَبَّ كُلِّ شَيْءٍ وَمَلِيْكَهُ، أَشْهَدُ أَنْ لَا إِلَهَ إِلَّا أَنْتَ، أَعُوذُ بِكَ مِنْ شَرِّ نَفْسِيْ وَمِنْ شَرِّ الشَّيْطَانِ وَشِرْكِهِ، وَأَنْ أَقْتَرِفَ عَلَى نَفْسِيْ سُوْءًا أَوْ أَجُرَّهُ إِلَى مُسْلِمٍ.',
-                            tr: 'Ya Allah, Yang Maha Mengetahui perkara gaib dan nyata, Pencipta langit dan bumi, Rabb dan Penguasa segala sesuatu. Aku bersaksi bahwa tidak ada sesembahan yang berhak diibadahi dengan benar selain Engkau. Aku berlindung kepada-Mu dari keburukan diriku, keburukan setan dan kesyirikannya, serta dari melakukan keburukan terhadap diriku sendiri atau menyeret keburukan itu kepada seorang muslim. (HR. Abu Dawud dan At-Tirmidzi)'
-                        }
-                    ]
-                },
-                {
-                    num: '10',
-                    title: 'Doa Perlindungan dari Bahaya',
-                    repeat: 'Dibaca 3 kali',
-                    blocks: [
-                        {
-                            arab: 'بِسْمِ اللهِ الَّذِيْ لَا يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الْأَرْضِ وَلَا فِي السَّمَاءِ، وَهُوَ السَّمِيْعُ الْعَلِيْمُ.',
-                            tr: 'Dengan nama Allah, yang bersama nama-Nya tidak ada sesuatu pun di bumi dan di langit yang dapat membahayakan. Dia Maha Mendengar lagi Maha Mengetahui. (HR. Abu Dawud, At-Tirmidzi, dan Ibnu Majah)'
-                        }
-                    ]
-                },
-                {
-                    num: '11',
-                    title: 'Ikrar Ridha',
-                    repeat: 'Dibaca 3 kali',
-                    blocks: [
-                        {
-                            arab: 'رَضِيْتُ بِاللهِ رَبًّا، وَبِالْإِسْلَامِ دِيْنًا، وَبِمُحَمَّدٍ ﷺ نَبِيًّا.',
-                            tr: 'Aku ridha Allah sebagai Rabbku, Islam sebagai agamaku, dan Muhammad ﷺ sebagai Nabiku. (HR. Abu Dawud dan At-Tirmidzi)'
-                        }
-                    ]
-                },
-                {
-                    num: '12',
-                    title: 'Doa Memohon Pertolongan',
-                    repeat: '1 kali',
-                    blocks: [
-                        {
-                            arab: 'يَا حَيُّ يَا قَيُّوْمُ، بِرَحْمَتِكَ أَسْتَغِيْثُ، أَصْلِحْ لِيْ شَأْنِيْ كُلَّهُ، وَلَا تَكِلْنِيْ إِلَى نَفْسِيْ طَرْفَةَ عَيْنٍ.',
-                            tr: 'Wahai Rabb Yang Mahahidup lagi Maha Mengurus makhluk-Nya, dengan rahmat-Mu aku memohon pertolongan. Perbaikilah seluruh urusanku dan janganlah Engkau serahkan aku kepada diriku sendiri walaupun sekejap mata. (HR. An-Nasa\'i dalam Al-Kubra dan Al-Bazzar)'
-                        }
-                    ]
-                },
-                {
-                    num: '13',
-                    title: 'Tahlil',
-                    repeat: '1 / 10 / 100 kali',
-                    blocks: [
-                        {
-                            arab: 'لَا إِلَهَ إِلَّا اللهُ وَحْدَهُ لَا شَرِيْكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيْرٌ.',
-                            tr: 'Tidak ada sesembahan yang berhak diibadahi dengan benar selain Allah semata, tidak ada sekutu bagi-Nya. Milik-Nya segala kerajaan dan segala pujian. Dia Mahakuasa atas segala sesuatu. (HR. Al-Bukhari dan Muslim)'
-                        }
-                    ]
-                },
-                {
-                    num: '14',
-                    title: 'Tasbih',
-                    repeat: 'Dibaca 100 kali',
-                    blocks: [
-                        {
-                            arab: 'سُبْحَانَ اللهِ وَبِحَمْدِهِ.',
-                            tr: 'Mahasuci Allah dan segala puji bagi-Nya. (HR. Al-Bukhari dan Muslim)'
-                        }
-                    ]
-                },
-                {
-                    num: '15',
-                    title: 'Doa Perlindungan dari Kejahatan Makhluk',
-                    repeat: 'Dibaca 3 kali',
-                    blocks: [
-                        {
-                            arab: 'أَعُوْذُ بِكَلِمَاتِ اللهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ.',
-                            tr: 'Aku berlindung dengan kalimat-kalimat Allah yang sempurna dari kejahatan makhluk yang Dia ciptakan. (HR. Muslim)'
-                        }
-                    ]
                 }
             ]
         };
 
-        function switchDzikirTab(cat) {
-            activeDzikirCategory = cat;
-            ['shalat', 'pagi', 'petang'].forEach(c => {
-                const btn = document.getElementById(`dzikir-btn-${c}`);
+        function switchDzikirTab(category) {
+            activeDzikirCategory = category;
+            ['shalat', 'pagi', 'petang'].forEach(cat => {
+                const btn = document.getElementById(`dzikir-btn-${cat}`);
                 if (!btn) return;
-                if (c === cat) {
-                    btn.classList.add('bg-white', 'text-emerald-700', 'shadow-sm', 'font-bold');
-                    btn.classList.remove('text-slate-600', 'font-semibold');
+                if (cat === category) {
+                    btn.className = 'flex-1 py-2.5 px-3 rounded-xl text-xs font-bold bg-white text-emerald-700 shadow-sm transition whitespace-nowrap';
                 } else {
-                    btn.classList.remove('bg-white', 'text-emerald-700', 'shadow-sm', 'font-bold');
-                    btn.classList.add('text-slate-600', 'font-semibold');
+                    btn.className = 'flex-1 py-2.5 px-3 rounded-xl text-xs font-semibold text-slate-600 hover:text-emerald-700 transition whitespace-nowrap';
                 }
             });
-            renderDzikirList(cat);
+            renderDzikirList(category);
         }
 
-        function renderDzikirList(cat) {
+        function renderDzikirList(category = activeDzikirCategory) {
             const container = document.getElementById('dzikir-list');
             if (!container) return;
-            const items = dzikirData[cat] || [];
-            container.innerHTML = items.map(item => `
-                <article class="bg-white rounded-3xl p-5 shadow-sm border border-emerald-100 space-y-3">
-                    <div class="flex items-start justify-between gap-2">
-                        <div class="flex items-center gap-2.5 min-w-0">
-                            <span class="w-7 h-7 rounded-xl bg-emerald-100 text-emerald-800 font-extrabold text-xs flex items-center justify-center shrink-0">${item.num}</span>
-                            <h3 class="text-sm font-bold text-slate-800 leading-snug">${item.title}</h3>
-                        </div>
-                        <span class="text-[10px] font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0 whitespace-nowrap">${item.repeat}</span>
+            const items = dzikirData[category] || [];
+            container.innerHTML = items.map(item => {
+                const blocksHtml = (item.blocks || []).map(b => `
+                    <div class="bg-slate-50/90 p-3.5 rounded-2xl border border-slate-100 space-y-2">
+                        ${b.bismillah ? `<p class="font-naskh text-base text-center text-emerald-800">${b.bismillah}</p>` : ''}
+                        <p class="font-naskh text-xl leading-[2.1] text-right text-slate-900" dir="rtl">${b.arab}</p>
+                        <p class="text-xs text-slate-600 leading-relaxed pt-1 border-t border-slate-200/70">${b.tr}</p>
                     </div>
-                    <div class="space-y-3">
-                        ${item.blocks.map(b => `
-                            <div class="space-y-2.5 ${item.blocks.length > 1 ? 'pt-2.5 border-t border-slate-100 first:pt-0 first:border-t-0' : ''}">
-                                <div class="bg-emerald-50/40 p-4 rounded-2xl border border-emerald-100/80 text-right" dir="rtl">
-                                    ${b.bismillah ? `<p class="font-naskh text-lg leading-loose text-emerald-900 text-center mb-2">${b.bismillah}</p>` : ''}
-                                    <p class="font-naskh text-[22px] leading-[2.2] text-slate-900 font-medium">${b.arab}</p>
-                                </div>
-                                <p class="text-xs text-slate-600 leading-relaxed">${b.tr}</p>
+                `).join('');
+
+                return `
+                    <article class="bg-white rounded-3xl p-5 shadow-sm border border-emerald-100/90 space-y-3">
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-2 min-w-0">
+                                <span class="w-6 h-6 rounded-full bg-emerald-600 text-white text-[11px] font-bold flex items-center justify-center shrink-0">${item.num}</span>
+                                <h3 class="text-sm font-bold text-slate-800 truncate">${item.title}</h3>
                             </div>
-                        `).join('')}
-                    </div>
-                </article>
-            `).join('');
+                            <span class="text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full shrink-0">${item.repeat}</span>
+                        </div>
+                        <div class="space-y-2.5">${blocksHtml}</div>
+                    </article>
+                `;
+            }).join('');
         }
 
         function switchSubForm(formName) {
             ['haid', 'nifas', 'ibadah', 'hamil'].forEach(f => {
-                document.getElementById(`form-${f}`).classList.add('hidden');
+                const el = document.getElementById(`form-${f}`);
                 const btn = document.getElementById(`subbtn-${f}`);
-                btn.classList.remove('bg-white', 'text-rose-600', 'shadow-sm', 'font-bold');
-                btn.classList.add('text-slate-600', 'font-semibold');
+                if (el) el.classList.add('hidden');
+                if (btn) {
+                    btn.classList.remove('bg-white', 'text-rose-600', 'shadow-sm', 'font-bold');
+                    btn.classList.add('text-slate-600', 'font-semibold');
+                }
             });
-
-            document.getElementById(`form-${formName}`).classList.remove('hidden');
+            const activeEl = document.getElementById(`form-${formName}`);
             const activeBtn = document.getElementById(`subbtn-${formName}`);
-            activeBtn.classList.add('bg-white', 'text-rose-600', 'shadow-sm', 'font-bold');
-            activeBtn.classList.remove('text-slate-600', 'font-semibold');
-
+            if (activeEl) activeEl.classList.remove('hidden');
+            if (activeBtn) {
+                activeBtn.classList.add('bg-white', 'text-rose-600', 'shadow-sm', 'font-bold');
+                activeBtn.classList.remove('text-slate-600', 'font-semibold');
+            }
             if (formName === 'haid') {
                 renderReferenceHaidList();
             }
         }
 
-        // Kalkulasi Referensi Siklus dari Catatan Haid & Tanggal Haid Bulan Sebelumnya
         function getAllCycleStartDates() {
-            const dates = new Set();
+            const set = new Set();
             (appData.haidRecords || []).forEach(r => {
-                if (r && r.start) dates.add(r.start);
+                if (r && r.start) set.add(r.start);
             });
             (appData.referenceHaidDates || []).forEach(r => {
-                if (r && r.start) dates.add(r.start);
+                if (r && r.start) set.add(r.start);
             });
-            return Array.from(dates).sort();
+            return Array.from(set).sort((a, b) => new Date(a) - new Date(b));
         }
 
         function computeCalculatedCycleAverage() {
-            const sortedDates = getAllCycleStartDates();
-            if (sortedDates.length < 2) return null;
-
+            const dates = getAllCycleStartDates();
+            if (dates.length < 2) return null;
             const intervals = [];
-            for (let i = 1; i < sortedDates.length; i++) {
-                const prevD = new Date(sortedDates[i - 1] + 'T00:00:00');
-                const currD = new Date(sortedDates[i] + 'T00:00:00');
-                const diff = Math.round((currD - prevD) / (1000 * 60 * 60 * 24));
+            for (let i = 1; i < dates.length; i++) {
+                const prev = new Date(dates[i - 1] + 'T00:00:00');
+                const curr = new Date(dates[i] + 'T00:00:00');
+                const diff = Math.round((curr - prev) / (1000 * 60 * 60 * 24));
                 if (diff >= 15 && diff <= 60) {
                     intervals.push(diff);
                 }
@@ -1963,8 +1720,156 @@
             const sum = intervals.reduce((a, b) => a + b, 0);
             return {
                 average: Math.round(sum / intervals.length),
-                intervals
+                count: intervals.length
             };
+        }
+
+        // Menghitung rata-rata lama haid (hari) dari catatan yang sudah memiliki tanggal suci/akhir
+        function computeCalculatedPeriodAverage() {
+            const durations = [];
+            (appData.haidRecords || []).forEach(r => {
+                if (r && r.start && r.end && r.end >= r.start) {
+                    const s = new Date(r.start + 'T00:00:00');
+                    const e = new Date(r.end + 'T00:00:00');
+                    const diff = Math.round((e - s) / (1000 * 60 * 60 * 24)) + 1;
+                    if (diff >= 1 && diff <= 15) {
+                        durations.push(diff);
+                    }
+                }
+            });
+            (appData.referenceHaidDates || []).forEach(r => {
+                if (r && r.start && r.end && r.end >= r.start) {
+                    const s = new Date(r.start + 'T00:00:00');
+                    const e = new Date(r.end + 'T00:00:00');
+                    const diff = Math.round((e - s) / (1000 * 60 * 60 * 24)) + 1;
+                    if (diff >= 1 && diff <= 15) {
+                        durations.push(diff);
+                    }
+                }
+            });
+            if (durations.length === 0) return null;
+            const sum = durations.reduce((a, b) => a + b, 0);
+            return Math.round(sum / durations.length);
+        }
+
+        // Sinkronisasi otomatis rata-rata siklus & lama haid ke profil serta form input
+        function syncCycleCalculations(forceApply = true) {
+            const calcCycle = computeCalculatedCycleAverage();
+            const calcPeriod = computeCalculatedPeriodAverage();
+
+            if (!appData.profile) {
+                appData.profile = { ...defaultAppData.profile };
+            }
+
+            if (forceApply && calcCycle && calcCycle.average) {
+                appData.profile.avgCycleDays = calcCycle.average;
+            }
+            if (forceApply && calcPeriod) {
+                appData.profile.avgPeriodDays = calcPeriod;
+            }
+
+            const effectiveCycle = (calcCycle && calcCycle.average)
+                ? calcCycle.average
+                : (Number(appData.profile.avgCycleDays) || 28);
+            const effectivePeriod = calcPeriod || (Number(appData.profile.avgPeriodDays) || 7);
+
+            if (Array.isArray(appData.haidRecords) && appData.haidRecords.length > 0) {
+                appData.haidRecords.forEach(r => {
+                    if (r && calcCycle && calcCycle.average) {
+                        r.cycleLength = calcCycle.average;
+                    }
+                });
+            }
+
+            const cycleInput = document.getElementById('input-cycle-length');
+            if (cycleInput) {
+                cycleInput.value = effectiveCycle;
+            }
+            const pillEl = document.getElementById('home-cycle-summary-pill');
+            if (pillEl) {
+                pillEl.textContent = `Siklus ${effectiveCycle} hr • Haid ${effectivePeriod} hr`;
+            }
+
+            return { effectiveCycle, effectivePeriod, calcCycle, calcPeriod };
+        }
+
+        // Input cepat tanggal haid & suci langsung dari Beranda
+        function saveQuickHaidSuci() {
+            const startInput = document.getElementById('quick-haid-start');
+            const endInput = document.getElementById('quick-haid-end');
+            const start = startInput ? startInput.value : '';
+            const end = endInput ? endInput.value : '';
+
+            if (!start) {
+                showToast('Pilih tanggal awal haid terlebih dahulu');
+                return;
+            }
+            if (end && end < start) {
+                showToast('Tanggal suci tidak boleh sebelum tanggal awal haid');
+                return;
+            }
+
+            const existingIdx = appData.haidRecords.findIndex(r => r.start === start);
+            if (existingIdx > -1) {
+                appData.haidRecords[existingIdx] = {
+                    ...appData.haidRecords[existingIdx],
+                    end: end || '',
+                    type: 'Haid'
+                };
+            } else {
+                const activeUnfinishedIdx = !end
+                    ? -1
+                    : appData.haidRecords.findIndex(r => r.start <= start && !r.end);
+
+                if (activeUnfinishedIdx > -1) {
+                    appData.haidRecords[activeUnfinishedIdx] = {
+                        ...appData.haidRecords[activeUnfinishedIdx],
+                        end
+                    };
+                } else {
+                    appData.haidRecords.unshift({
+                        id: Date.now(),
+                        type: 'Haid',
+                        start,
+                        end: end || '',
+                        cycleLength: Number(appData.profile.avgCycleDays) || 28,
+                        notes: ''
+                    });
+                }
+            }
+
+            appData.haidRecords.sort((a, b) => new Date(b.start) - new Date(a.start));
+            const synced = syncCycleCalculations(true);
+            saveData();
+            renderReferenceHaidList();
+            showToast(`Tersimpan! Siklus otomatis disesuaikan (${synced.effectiveCycle} hr, haid ${synced.effectivePeriod} hr)`);
+        }
+
+        // Menetapkan tanggal suci hari ini untuk catatan haid aktif
+        function markTodayAsSuci() {
+            const todayIso = getTodayIsoDate();
+            const records = appData.haidRecords || [];
+            if (records.length === 0) {
+                showToast('Isi tanggal awal haid terlebih dahulu');
+                return;
+            }
+
+            const sorted = [...records].sort((a, b) => new Date(b.start) - new Date(a.start));
+            const target = sorted.find(r => !r.end) || sorted[0];
+
+            if (todayIso < target.start) {
+                showToast('Tanggal hari ini lebih awal dari tanggal mulai haid');
+                return;
+            }
+
+            target.end = todayIso;
+            const quickEndEl = document.getElementById('quick-haid-end');
+            if (quickEndEl) quickEndEl.value = todayIso;
+
+            const synced = syncCycleCalculations(true);
+            saveData();
+            renderReferenceHaidList();
+            showToast(`Tanggal suci ${formatShortMasehi(todayIso)} disimpan • Siklus ${synced.effectiveCycle} hr`);
         }
 
         // Menghitung proyeksi siklus haid berikutnya dari catatan haid TERBARU (selalu memproyeksikan ke siklus berikutnya yang akan datang)
@@ -2148,17 +2053,13 @@
 
             appData.haidRecords.sort((a, b) => new Date(b.start) - new Date(a.start));
 
-            const calc = computeCalculatedCycleAverage();
-            if (calc) {
-                cycleLength = calc.average;
-                appData.profile.avgCycleDays = calc.average;
-                if (appData.haidRecords[0]) {
-                    appData.haidRecords[0].cycleLength = calc.average;
-                }
+            const synced = syncCycleCalculations(true);
+            if (appData.haidRecords[0]) {
+                appData.haidRecords[0].cycleLength = synced.effectiveCycle;
             }
 
             saveData();
-            showToast('Catatan haid tersimpan di Sakinah Siklus');
+            showToast(`Catatan haid & suci tersimpan • Siklus ${synced.effectiveCycle} hari`);
             switchTab('home');
         }
 
@@ -2401,7 +2302,6 @@
 
             renderProfileSummary();
             renderRamadhanReminder();
-            renderWellnessCard();
 
             document.getElementById('dash-fasting-count').textContent = appData.fastingDebt;
             document.getElementById('fasting-counter').textContent = appData.fastingDebt;
@@ -2411,6 +2311,23 @@
             const latestNifas = appData.nifasRecords[0];
             const prediction = computeUpcomingCyclePrediction();
             const latestHaid = prediction ? prediction.latestHaid : null;
+            const syncedSummary = syncCycleCalculations(false);
+
+            const quickStartEl = document.getElementById('quick-haid-start');
+            const quickEndEl = document.getElementById('quick-haid-end');
+            if (quickStartEl && quickEndEl && document.activeElement !== quickStartEl && document.activeElement !== quickEndEl) {
+                if (latestHaid) {
+                    quickStartEl.value = latestHaid.start || getTodayIsoDate();
+                    quickEndEl.value = latestHaid.end || '';
+                } else if (!quickStartEl.value) {
+                    quickStartEl.value = getTodayIsoDate();
+                }
+            }
+
+            const pillEl = document.getElementById('home-cycle-summary-pill');
+            if (pillEl) {
+                pillEl.textContent = `Siklus ${syncedSummary.effectiveCycle} hr • Haid ${syncedSummary.effectivePeriod} hr`;
+            }
 
             const badgeEl = document.getElementById('cycle-badge');
             const dayCountEl = document.getElementById('status-day-count');
@@ -2657,16 +2574,15 @@
 
             appData.haidRecords.sort((a, b) => new Date(b.start) - new Date(a.start));
 
-            const updatedCalc = computeCalculatedCycleAverage();
-            if (updatedCalc) {
-                appData.profile.avgCycleDays = updatedCalc.average;
-                document.getElementById('input-cycle-length').value = updatedCalc.average;
+            const synced = syncCycleCalculations(true);
+            if (appData.haidRecords[0]) {
+                appData.haidRecords[0].cycleLength = synced.effectiveCycle;
             }
 
             saveData();
             selectedCalDateStr = start;
             selectCalendarDate(start);
-            showToast('Catatan tanggal haid & siklus suci diperbarui di kalender');
+            showToast(`Tanggal haid & suci diperbarui • Siklus otomatis ${synced.effectiveCycle} hari`);
         }
 
         function deleteSelectedCalendarPeriodEntry() {
@@ -2677,6 +2593,7 @@
             }
 
             appData.haidRecords = appData.haidRecords.filter(r => r.id !== matchedRecord.id);
+            syncCycleCalculations(true);
             saveData();
             selectCalendarDate(selectedCalDateStr);
             showToast('Catatan haid dihapus, tanggal ditandai siklus suci');
@@ -3099,11 +3016,11 @@
             if (startInput) {
                 startInput.value = getTodayIsoDate();
             }
-            const cycleInput = document.getElementById('input-cycle-length');
-            if (cycleInput) {
-                const calc = computeCalculatedCycleAverage();
-                cycleInput.value = calc ? calc.average : ((appData.profile && appData.profile.avgCycleDays) || 28);
+            const quickStartInput = document.getElementById('quick-haid-start');
+            if (quickStartInput && !quickStartInput.value) {
+                quickStartInput.value = getTodayIsoDate();
             }
+            syncCycleCalculations(false);
         });
     </script>
 </body>
